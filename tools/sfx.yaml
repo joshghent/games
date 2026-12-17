@@ -1,0 +1,16 @@
+- id: card_place
+  prompt: single playing card placed down on a felt card table, soft gentle tap, close, short, no reverb
+  seconds: 1
+- id: card_flip
+  prompt: single playing card flipped over, quick soft paper flick, close, short, no reverb
+  seconds: 1
+- id: card_foundation
+  prompt: playing card snapped down neatly onto a stack of cards on a wooden table, light crisp tap, close, short
+  seconds: 1
+- id: deal
+  prompt: deck of playing cards riffle shuffled then dealt quickly onto a felt table, soft taps, close
+  seconds: 3
+- id: win
+  prompt: soft warm gentle chime, three rising bell notes, calm and pleasant, short
+  negative_prompt: low quality, distorted, noise, harsh, loud
+  seconds: 3
