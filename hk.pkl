@@ -1,0 +1,36 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+
+local linters = new Mapping<String, Step> {
+    ["oxfmt"] {
+        glob = List("**/*.{ts,js,json,css,html}")
+        check = "pnpm oxfmt --check --no-error-on-unmatched-pattern {{files}}"
+        fix = "pnpm oxfmt --no-error-on-unmatched-pattern {{files}}"
+    }
+    ["oxlint"] {
+        glob = List("**/*.{ts,js}")
+        check = "pnpm oxlint {{files}}"
+        fix = "pnpm oxlint --fix {{files}}"
+    }
+    ["typecheck"] {
+        glob = List("**/*.ts", "tsconfig.json")
+        check = "pnpm typecheck"
+    }
+    ["test"] {
+        glob = List("src/**", "test/**")
+        check = "pnpm test"
+        depends = List("oxfmt", "oxlint")
+    }
+}
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        steps = linters
+    }
+    ["check"] { steps = linters }
+    ["fix"] {
+        fix = true
+        steps = linters
+    }
+}

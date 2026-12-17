@@ -1,0 +1,17 @@
+[tools]
+node = "22"
+pnpm = "10.33.4"
+hk = "2.13.0"
+pkl = "0.33.1"
+
+[tasks.sfx]
+description = "Generate sound takes on the GPU desktop and copy them to art/sfx_takes"
+run = [
+  "rsync -a tools/generate_sfx.py tools/sfx.yaml assetbuild@leverage-engine:games-sfx/",
+  "ssh assetbuild@leverage-engine 'cd games-sfx && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True ~/.local/bin/uv run generate_sfx.py sfx.yaml takes'",
+  "rsync -a --delete assetbuild@leverage-engine:games-sfx/takes/ art/sfx_takes/",
+]
+
+[tasks.sfx-install]
+description = "Copy the chosen take of each sound (tools/sfx_choices.csv, default take 1) into public/sfx"
+run = "uv run tools/install_sfx.py"
