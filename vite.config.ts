@@ -14,7 +14,9 @@ function serviceWorker(): Plugin {
     name: "service-worker",
     apply: "build",
     closeBundle() {
-      const files = listFiles("dist").filter((file) => !file.endsWith("_headers"));
+      const files = listFiles("dist").filter(
+        (file) => !file.endsWith("_headers") && !file.endsWith("index.html"),
+      );
       const hash = createHash("sha256");
       for (const file of files) hash.update(readFileSync(file));
       const urls = ["./", ...files.map((file) => relative("dist", file))];
