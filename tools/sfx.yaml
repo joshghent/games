@@ -25,3 +25,19 @@
   prompt: soft wet paintbrush dab of paint on paper, gentle quick swish, close, short, no reverb
   negative_prompt: low quality, distorted, noise, harsh, voice, music
   seconds: 1
+- id: paper_scrunch
+  prompt: sheet of paper scrunched up into a ball by hand, crisp crinkle, close, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, music
+  seconds: 1
+- id: paper_throw
+  prompt: light quick whoosh of a small paper ball thrown through the air, soft, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, music, loud
+  seconds: 1
+- id: bin_in
+  prompt: scrunched paper ball dropping into an empty metal wastepaper bin, soft hollow thunk, close, short
+  negative_prompt: low quality, distorted, noise, voice, music
+  seconds: 1
+- id: paper_miss
+  prompt: scrunched paper ball landing softly on a carpet floor, light soft pat, close, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, music, loud
+  seconds: 1

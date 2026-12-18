@@ -4,6 +4,7 @@ import { mountPictureList } from "./jigsaw/list";
 import { mountJigsaw } from "./jigsaw/play";
 import { mountPaint, mountPaintList } from "./paint/view";
 import { mountWords } from "./words/view";
+import { mountToss } from "./toss/view";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -50,6 +51,15 @@ function showHome() {
         Five Letters
         <small>Words found: ${load("wordsWon", 0)}</small>
       </a>
+      <a class="tile" href="#toss">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path d="M16 26h32l-4 32H20z" fill="#3a7bd5" />
+          <rect x="14" y="22" width="36" height="6" rx="3" fill="#5aa9e6" />
+          <circle cx="40" cy="12" r="8" fill="#fff" stroke="#9aa5b5" stroke-width="2" />
+        </svg>
+        Bin It
+        <small>Level ${load("toss", { level: 0 }).level + 1}</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -80,6 +90,8 @@ function route() {
     unmount = mountPictureList(app, goHome);
   } else if (hash.indexOf("#jigsaw/") === 0) {
     unmount = mountJigsaw(app, hash.slice(8), goToPictures, goHome);
+  } else if (hash === "#toss") {
+    unmount = mountToss(app, goHome);
   } else if (hash === "#words") {
     unmount = mountWords(app, goHome);
   } else if (hash === "#paint") {
