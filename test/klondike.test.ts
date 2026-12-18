@@ -5,6 +5,7 @@ import {
   deal,
   draw,
   finishStep,
+  hasUsefulMove,
   isWon,
   move,
   type Game,
@@ -131,5 +132,44 @@ describe("solver", () => {
     game.columns[0].up = [card(2, SPADES)];
     game.stock = [card(1, SPADES)];
     expect(isWinnable(game)).toBe(true);
+  });
+});
+
+describe("hasUsefulMove", () => {
+  it("is false when nothing in the deck or columns can go anywhere", () => {
+    const game = emptyGame();
+    game.foundations[SPADES] = [card(1, SPADES)];
+    game.columns[0] = { down: [card(13, HEARTS)], up: [card(5, HEARTS)] };
+    game.columns[1] = { down: [], up: [card(9, SPADES)] };
+    game.stock = [card(7, HEARTS)];
+    expect(hasUsefulMove(game)).toBe(false);
+  });
+
+  it("is true when a deck card fits a column, even deep in the stock", () => {
+    const game = emptyGame();
+    game.columns[1] = { down: [], up: [card(9, SPADES)] };
+    game.stock = [card(8, HEARTS), card(3, HEARTS)];
+    expect(hasUsefulMove(game)).toBe(true);
+  });
+
+  it("is true when moving a stack turns over a face-down card", () => {
+    const game = emptyGame();
+    game.columns[0] = { down: [card(2, HEARTS)], up: [card(5, HEARTS)] };
+    game.columns[1] = { down: [], up: [card(6, SPADES)] };
+    expect(hasUsefulMove(game)).toBe(true);
+  });
+
+  it("ignores moving a lone king between empty columns", () => {
+    const game = emptyGame();
+    game.columns[0] = { down: [], up: [card(13, HEARTS)] };
+    game.columns[5] = { down: [card(2, HEARTS)], up: [card(9, HEARTS)] };
+    expect(hasUsefulMove(game)).toBe(false);
+  });
+
+  it("ignores shuffling a card between two equal places", () => {
+    const game = emptyGame();
+    game.columns[0] = { down: [], up: [card(13, HEARTS), card(6, SPADES), card(5, HEARTS)] };
+    game.columns[1] = { down: [card(2, HEARTS)], up: [card(6, SPADES + 3)] };
+    expect(hasUsefulMove(game)).toBe(false);
   });
 });

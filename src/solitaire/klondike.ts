@@ -152,3 +152,24 @@ export function finishStep(game: Game): Game {
   }
   throw new Error("finishStep called on a game that cannot be finished");
 }
+
+export function hasUsefulMove(game: Game): boolean {
+  const talon = game.stock.concat(game.waste);
+  const fitsSomeColumn = (card: Card, from = -1) =>
+    game.columns.some((column, to) => to !== from && fitsColumn(column, card));
+  if (talon.some((card) => fitsFoundation(game, card) || fitsSomeColumn(card))) return true;
+
+  return game.columns.some((column, from) =>
+    column.up.some((card, index) => {
+      if (index === column.up.length - 1 && fitsFoundation(game, card)) return true;
+      if (!fitsSomeColumn(card, from)) return false;
+      if (index === 0) return column.down.length > 0 || rankOf(card) !== 13;
+      const freed = column.up[index - 1];
+      const opensSpot = (other: Card) => fitsColumn({ down: [], up: [freed] }, other);
+      const otherCards = game.columns
+        .filter((_, i) => i !== from)
+        .reduce<Card[]>((all, other) => all.concat(other.up), talon);
+      return fitsFoundation(game, freed) || otherCards.some(opensSpot);
+    }),
+  );
+}

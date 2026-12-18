@@ -7,6 +7,7 @@ import {
   draw,
   faceDownCount,
   finishStep,
+  hasUsefulMove,
   isRed,
   isWon,
   move,
@@ -17,7 +18,7 @@ import {
   type Source,
   type Target,
 } from "./klondike";
-import { dealWinnable } from "./solver";
+import { dealWinnable, isWinnable } from "./solver";
 import { load, save } from "../storage";
 import { play, type Sound } from "../sound";
 
@@ -94,10 +95,18 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
       <h2>Well done!</h2>
       <button class="big-button" data-action="again">Play again</button>
       <button class="big-button" data-action="home">Home</button>
+    </div>
+    <div class="win stuck" hidden>
+      <h2>No more moves</h2>
+      <p>Go back to where this game can still be won, or start a new one.</p>
+      <button class="big-button" data-action="back">Go back</button>
+      <button class="big-button" data-action="again">New game</button>
     </div>`;
 
   const board = root.querySelector(".board") as HTMLElement;
   const winPanel = root.querySelector(".win") as HTMLElement;
+  const stuckPanel = root.querySelector(".stuck") as HTMLElement;
+  const backButton = stuckPanel.querySelector('[data-action="back"]') as HTMLButtonElement;
   const newButton = root.querySelector('[data-action="new"]') as HTMLButtonElement;
   const stockSlot = board.querySelector('[data-slot="stock"]') as HTMLElement;
   const foundationSlots = Array.from(
@@ -167,6 +176,8 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     });
 
     winPanel.hidden = !isWon(game);
+    stuckPanel.hidden = isWon(game) || canFinish(game) || hasUsefulMove(game);
+    backButton.hidden = state.history.length === 0;
   }
 
   function renderWithoutAnimation() {
@@ -350,6 +361,19 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   window.addEventListener("mousemove", mouseMove);
   window.addEventListener("mouseup", mouseUp);
 
+  function goBack() {
+    backButton.textContent = "Thinking…";
+    const step = () => {
+      const previous = state.history.pop();
+      if (previous) state.game = JSON.parse(previous);
+      if (previous && !isWinnable(state.game)) return setTimeout(step, 0);
+      backButton.textContent = "Go back";
+      render();
+      persist();
+    };
+    setTimeout(step, 30);
+  }
+
   function startNewGame() {
     newButton.textContent = "Shuffling…";
     setTimeout(() => {
@@ -385,11 +409,14 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
       }, 3000);
     }
   });
-  winPanel.addEventListener("click", (event) => {
+  const panelClick = (event: Event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "again") startNewGame();
     if (action === "home") goHome();
-  });
+    if (action === "back" && backButton.textContent === "Go back") goBack();
+  };
+  winPanel.addEventListener("click", panelClick);
+  stuckPanel.addEventListener("click", panelClick);
 
   window.addEventListener("resize", renderWithoutAnimation);
   renderWithoutAnimation();
