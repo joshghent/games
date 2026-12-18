@@ -12,11 +12,30 @@ export interface Ball {
   state: BallState;
 }
 
+export type FanKind = "side" | "ceiling" | "toward" | "behind" | "sweep";
+
+export interface FanRange {
+  kind: FanKind;
+  min: number;
+  max: number;
+}
+
+export interface Fan {
+  kind: FanKind;
+  strength: number;
+}
+
 export interface Level {
-  distance: number;
-  wind: number;
-  gusty: boolean;
+  distance: [number, number];
+  spread: number;
   moving: boolean;
+  fans: FanRange[];
+}
+
+export interface Setup {
+  distance: number;
+  binX: number;
+  fans: Fan[];
 }
 
 export type Hit = "in" | "floor" | "rim" | null;
@@ -31,18 +50,33 @@ const ELEVATION = (50 * Math.PI) / 180;
 const MAX_AIM = 0.5;
 const MOVE_RANGE = 1.2;
 const MOVE_SPEED = 0.6;
+const SWEEP_SPEED = 1.1;
+
+const fan = (kind: FanKind, min: number, max: number): FanRange => ({ kind, min, max });
+const level = (
+  near: number,
+  far: number,
+  spread: number,
+  fans: FanRange[] = [],
+  moving = false,
+): Level => ({ distance: [near, far], spread, moving, fans });
 
 export const LEVELS: Level[] = [
-  { distance: 3.5, wind: 0, gusty: false, moving: false },
-  { distance: 4.5, wind: 0, gusty: false, moving: false },
-  { distance: 4, wind: 1, gusty: false, moving: false },
-  { distance: 5, wind: -1.5, gusty: false, moving: false },
-  { distance: 5.5, wind: 2, gusty: false, moving: false },
-  { distance: 4.5, wind: 2, gusty: true, moving: false },
-  { distance: 6, wind: 2.5, gusty: false, moving: false },
-  { distance: 5, wind: 1, gusty: false, moving: true },
-  { distance: 6.5, wind: 3, gusty: true, moving: false },
-  { distance: 6, wind: 2.5, gusty: true, moving: true },
+  level(3.5, 3.5, 0),
+  level(3.5, 4.5, 0.6),
+  level(4, 4.5, 0.4, [fan("side", 0.5, 1)]),
+  level(4, 5, 0.6, [fan("side", 1, 2)]),
+  level(4, 5, 0.4, [fan("ceiling", 2, 3)]),
+  level(3.5, 4.5, 0.4, [fan("toward", 1.5, 2.5)]),
+  level(4.5, 5.5, 0.4, [fan("behind", 1.5, 2.5)]),
+  level(5, 6, 0.6, [fan("side", 1.5, 2.5)]),
+  level(4.5, 5, 0.3, [fan("sweep", 1.5, 2)]),
+  level(4.5, 5, 0, [fan("side", 0.5, 1)], true),
+  level(4.5, 5.5, 0.4, [fan("ceiling", 2, 3), fan("side", 1, 1.5)]),
+  level(4, 5, 0.4, [fan("toward", 1.5, 2.5), fan("side", 1, 1.5)]),
+  level(4.5, 5.5, 0.3, [fan("sweep", 1.5, 2.5), fan("ceiling", 1.5, 2)]),
+  level(4.5, 5.5, 0, [fan("behind", 1.5, 2)], true),
+  level(5, 6, 0, [fan("sweep", 1.5, 2), fan("toward", 1, 1.5)], true),
 ];
 
 export const newBall = (): Ball => ({ p: { ...START }, v: { x: 0, y: 0, z: 0 }, state: "ready" });
@@ -58,18 +92,46 @@ export function launch(aim: number, power: number): Vec {
   };
 }
 
-export const binX = (level: Level, seconds: number) =>
-  level.moving ? MOVE_RANGE * Math.sin(seconds * MOVE_SPEED) : 0;
+const between = (min: number, max: number, next: () => number) =>
+  Math.round((min + (max - min) * next()) * 2) / 2;
 
-export function windFor(level: Level, next: () => number) {
-  return level.gusty ? Math.round((next() * 2 - 1) * level.wind * 2) / 2 : level.wind;
+export function rollSetup(level: Level, next: () => number): Setup {
+  return {
+    distance: between(level.distance[0], level.distance[1], next),
+    binX: Math.round((next() * 2 - 1) * level.spread * 10) / 10,
+    fans: level.fans.map(({ kind, min, max }) => {
+      const strength = between(min, max, next);
+      return { kind, strength: kind === "side" && next() < 0.5 ? -strength : strength };
+    }),
+  };
 }
 
-export function step(ball: Ball, dt: number, wind: number, bin: { x: number; z: number }): Hit {
+export const binAt = (setup: Setup, moving: boolean, seconds: number) => ({
+  x: setup.binX + (moving ? MOVE_RANGE * Math.sin(seconds * MOVE_SPEED) : 0),
+  z: setup.distance,
+});
+
+export function airAt(fans: Fan[], seconds: number): Vec {
+  const air = { x: 0, y: 0, z: 0 };
+  for (const { kind, strength } of fans) {
+    if (kind === "side") air.x += strength;
+    if (kind === "sweep") air.x += strength * Math.sin(seconds * SWEEP_SPEED);
+    if (kind === "ceiling") air.y -= strength;
+    if (kind === "toward") air.z -= strength;
+    if (kind === "behind") air.z += strength;
+  }
+  return air;
+}
+
+export function step(ball: Ball, dt: number, air: Vec, bin: { x: number; z: number }): Hit {
   if (ball.state === "ready") return null;
   const before = { ...ball.p };
   const flying = ball.state === "flying";
-  if (flying) ball.v.x += wind * dt;
+  if (flying) {
+    ball.v.x += air.x * dt;
+    ball.v.y += air.y * dt;
+    ball.v.z += air.z * dt;
+  }
   ball.v.y -= GRAVITY * dt;
   ball.p.x += ball.v.x * dt;
   ball.p.y += ball.v.y * dt;
@@ -117,12 +179,12 @@ export function step(ball: Ball, dt: number, wind: number, bin: { x: number; z: 
   return null;
 }
 
-export function landing(aim: number, power: number, wind: number, bin: { x: number; z: number }) {
+export function landing(aim: number, power: number, air: Vec, bin: { x: number; z: number }) {
   const ball = newBall();
   ball.state = "flying";
   ball.v = launch(aim, power);
   for (let i = 0; i < 600; i++) {
-    const hit = step(ball, 1 / 120, wind, bin);
+    const hit = step(ball, 1 / 120, air, bin);
     if (hit === "in" || hit === "floor") return hit;
   }
   return null;

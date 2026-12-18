@@ -501,7 +501,63 @@ function drawChair(view: View, x: number, z: number) {
   );
 }
 
-export function drawFan(view: View, x: number, z: number, wind: number, seconds: number) {
+function fanFace(view: View, x: number, y: number, radius: number, turn: number) {
+  const { context } = view;
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.fillStyle = "#e9eef0";
+  context.fill();
+  context.lineWidth = 2;
+  context.strokeStyle = INK;
+  context.stroke();
+  for (let i = 0; i < 3; i++) {
+    const angle = turn + (i * Math.PI * 2) / 3;
+    context.beginPath();
+    context.ellipse(
+      x + Math.cos(angle) * radius * 0.45,
+      y + Math.sin(angle) * radius * 0.45,
+      radius * 0.4,
+      radius * 0.16,
+      angle,
+      0,
+      Math.PI * 2,
+    );
+    context.fillStyle = PALETTE.teal;
+    context.fill();
+    context.stroke();
+  }
+  context.beginPath();
+  context.arc(x, y, radius * 0.1, 0, Math.PI * 2);
+  context.fillStyle = INK;
+  context.fill();
+}
+
+function ribbons(view: View, from: Vec, direction: Vec, strength: number, seconds: number) {
+  const { context } = view;
+  const length = 0.25 + strength * 0.18;
+  const colours = [PALETTE.terracotta, PALETTE.mustard, PALETTE.navy];
+  colours.forEach((colour, i) => {
+    const offset = 0.15 - i * 0.15;
+    context.beginPath();
+    for (let t = 0; t <= 10; t++) {
+      const along = (t / 10) * length;
+      const wave = Math.sin(seconds * 10 + t * 0.9 + i) * 0.03 * (t / 10);
+      const q = project(view, {
+        x: from.x + direction.x * along + (direction.x === 0 ? offset : 0),
+        y: from.y + offset - along * 0.15 + wave,
+        z: from.z + direction.z * along,
+      });
+      if (t === 0) context.moveTo(q.x, q.y);
+      else context.lineTo(q.x, q.y);
+    }
+    context.lineWidth = Math.max(3, 0.04 * project(view, from).s);
+    context.strokeStyle = colour;
+    context.lineCap = "round";
+    context.stroke();
+  });
+}
+
+export function drawDeskFan(view: View, x: number, z: number, push: number, seconds: number) {
   const y = 0.75;
   const centre = { x, y: y + 0.42, z };
   box(
@@ -518,56 +574,92 @@ export function drawFan(view: View, x: number, z: number, wind: number, seconds:
   );
   line(view, { x, y: y + 0.05, z }, centre, INK, 0.04);
   const c = project(view, centre);
-  const radius = 0.26 * c.s;
+  fanFace(view, c.x, c.y, 0.26 * c.s, seconds * (2 + Math.abs(push) * 6));
+  const direction = Math.sign(push);
+  ribbons(
+    view,
+    { x: x + direction * 0.2, y: centre.y, z },
+    { x: direction, y: 0, z: 0 },
+    Math.abs(push),
+    seconds,
+  );
+}
+
+export function drawFloorFan(view: View, x: number, z: number, strength: number, seconds: number) {
+  const centre = { x, y: 1.0, z };
+  box(view, x - 0.3, x + 0.3, 0, 0.06, z - 0.2, z + 0.2, PALETTE.leg, PALETTE.leg, PALETTE.leg);
+  line(view, { x, y: 0.06, z }, centre, INK, 0.06);
+  const c = project(view, centre);
+  fanFace(view, c.x, c.y, 0.45 * c.s, seconds * (2 + strength * 6));
+  ribbons(view, { x, y: centre.y, z: z - 0.1 }, { x: 0, y: 0, z: -1 }, strength, seconds);
+}
+
+export function drawCeilingFan(
+  view: View,
+  x: number,
+  z: number,
+  strength: number,
+  seconds: number,
+) {
   const { context } = view;
+  const y = 2.9;
+  line(view, { x, y: 4, z }, { x, y, z }, INK, 0.05);
+  const turn = seconds * (2 + strength * 3);
+  for (let i = 0; i < 4; i++) {
+    const angle = turn + (i * Math.PI) / 2;
+    const along = (r: number, side: number) => ({
+      x: x + Math.cos(angle) * r - Math.sin(angle) * side,
+      y,
+      z: z + Math.sin(angle) * r + Math.cos(angle) * side,
+    });
+    shape(
+      view,
+      [along(0.12, -0.08), along(0.75, -0.12), along(0.75, 0.12), along(0.12, 0.08)],
+      PALETTE.deskSide,
+    );
+  }
+  const hub = project(view, { x, y, z });
   context.beginPath();
-  context.arc(c.x, c.y, radius, 0, Math.PI * 2);
-  context.fillStyle = "#e9eef0";
+  context.arc(hub.x, hub.y, 0.12 * hub.s, 0, Math.PI * 2);
+  context.fillStyle = PALETTE.mustard;
   context.fill();
   context.lineWidth = 2;
   context.strokeStyle = INK;
   context.stroke();
-  const turn = seconds * Math.abs(wind) * 8;
-  for (let i = 0; i < 3; i++) {
-    const angle = turn + (i * Math.PI * 2) / 3;
+  context.lineCap = "round";
+  for (let i = 0; i < 10; i++) {
+    const fall = (((i * 0.37 + seconds * (0.4 + strength * 0.25)) % 1) + 1) % 1;
+    const sx = x + (Math.cos(i * 2.4) * 0.6 * ((i % 3) + 1)) / 3;
+    const sz = z + (Math.sin(i * 2.4) * 0.6 * ((i % 3) + 1)) / 3;
+    const top = y - 0.2 - fall * 2.4;
+    const a = project(view, { x: sx, y: top, z: sz });
+    const b = project(view, { x: sx, y: top - 0.25 - strength * 0.08, z: sz });
     context.beginPath();
-    context.ellipse(
-      c.x + Math.cos(angle) * radius * 0.45,
-      c.y + Math.sin(angle) * radius * 0.45,
-      radius * 0.4,
-      radius * 0.16,
-      angle,
-      0,
-      Math.PI * 2,
-    );
-    context.fillStyle = PALETTE.teal;
-    context.fill();
+    context.moveTo(a.x, a.y);
+    context.lineTo(b.x, b.y);
+    context.lineWidth = Math.max(2, 0.025 * a.s);
+    context.strokeStyle = `rgba(47, 74, 110, ${0.55 * Math.sin(fall * Math.PI)})`;
     context.stroke();
   }
-  const direction = Math.sign(wind);
-  const length = 0.25 + Math.abs(wind) * 0.18;
-  const colours = [PALETTE.terracotta, PALETTE.mustard, PALETTE.navy];
-  colours.forEach((colour, i) => {
-    const startY = centre.y + 0.15 - i * 0.15;
-    context.beginPath();
-    for (let t = 0; t <= 10; t++) {
-      const along = (t / 10) * length;
-      const wave = Math.sin(seconds * 10 + t * 0.9 + i) * 0.03 * (t / 10);
-      const q = project(view, {
-        x: x + direction * (0.2 + along),
-        y: startY - along * 0.15 + wave,
-        z,
-      });
-      if (t === 0) context.moveTo(q.x, q.y);
-      else context.lineTo(q.x, q.y);
-    }
-    context.lineWidth = Math.max(3, 0.04 * c.s);
-    context.strokeStyle = colour;
-    context.stroke();
-  });
 }
 
-export function drawRoom(view: View, seconds: number, wind: number) {
+export function drawFanBehind(view: View, strength: number, seconds: number) {
+  const { context, width, height } = view;
+  const radius = Math.min(width, height) * 0.22;
+  context.save();
+  context.globalAlpha = 0.9;
+  fanFace(view, radius * 0.35, height + radius * 0.2, radius, seconds * (2 + strength * 6));
+  fanFace(
+    view,
+    width - radius * 0.35,
+    height + radius * 0.2,
+    radius,
+    -seconds * (2 + strength * 6),
+  );
+  context.restore();
+}
+
+export function drawRoom(view: View, seconds: number) {
   drawWall(view, seconds);
   drawCabinet(view);
   drawPlant(view);
@@ -584,5 +676,4 @@ export function drawRoom(view: View, seconds: number, wind: number) {
   drawDesk(view, 1.75, 3.0, 3.0, 3.9);
   drawFolders(view, 2.3, 3.4);
   drawPencilPot(view, 2.75, 3.7);
-  if (wind !== 0) drawFan(view, wind > 0 ? -2.0 : 2.0, 3.65, wind, seconds);
 }

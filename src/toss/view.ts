@@ -5,14 +5,28 @@ import {
   IN_A_ROW_TO_LEVEL_UP,
   LEVELS,
   START,
-  binX,
+  airAt,
+  binAt,
   launch,
+  rollSetup,
+  type Fan,
   newBall,
   step,
-  windFor,
   type Ball,
 } from "./physics";
-import { BACK_WALL, INK, PALETTE, drawRoom, project, shape, type View } from "./scene";
+import {
+  BACK_WALL,
+  INK,
+  PALETTE,
+  drawCeilingFan,
+  drawDeskFan,
+  drawFanBehind,
+  drawFloorFan,
+  drawRoom,
+  project,
+  shape,
+  type View,
+} from "./scene";
 import { load, save } from "../storage";
 import { play } from "../sound";
 
@@ -28,11 +42,14 @@ const CAMERA = { y: 3.2, z: -1.2, pitch: 0.45 };
 const CRUMPLE = [1, 0.82, 0.97, 0.88, 1.04, 0.85, 0.99, 0.8, 0.95, 0.9, 1.02, 0.86];
 const STEP = 1 / 120;
 const RESULT_PAUSE = 1300;
-const STREAKS = Array.from({ length: 26 }, (_, i) => ({
-  x: (i * 0.618) % 1,
-  y: 0.8 + ((i * 0.37) % 1) * 1.4,
-  z: 1.5 + ((i * 0.53) % 1) * 6.5,
-}));
+const STREAK_BOX = { x: 6, near: 0.5, far: 9 };
+const WHERE: Record<Fan["kind"], string> = {
+  side: "",
+  sweep: "swinging",
+  ceiling: "from above",
+  toward: "at you",
+  behind: "from behind",
+};
 const FONT = "-apple-system, Helvetica, Arial, sans-serif";
 
 const ring = (x: number, y: number, z: number, radius: number, from = 0, to = Math.PI * 2) =>
@@ -44,7 +61,13 @@ const ring = (x: number, y: number, z: number, radius: number, from = 0, to = Ma
 export function mountToss(root: HTMLElement, goHome: () => void): () => void {
   let progress = load<Progress>(SAVE_KEY, { level: 0, scored: 0, streak: 0, best: 0 });
   let ball: Ball = newBall();
-  let wind = windFor(LEVELS[progress.level], Math.random);
+  let throwLevel = LEVELS[progress.level];
+  let setup = rollSetup(throwLevel, Math.random);
+  const streaks = Array.from({ length: 26 }, (_, i) => ({
+    x: (((i * 0.618) % 1) * 2 - 1) * STREAK_BOX.x,
+    y: 0.8 + ((i * 0.37) % 1) * 1.4,
+    z: STREAK_BOX.near + ((i * 0.53) % 1) * (STREAK_BOX.far - STREAK_BOX.near),
+  }));
   let drag: { x: number; y: number; aim: number; power: number } | null = null;
   let banner = "";
   let bannerUntil = 0;
@@ -66,7 +89,8 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
   const context = canvas.getContext("2d")!;
   const view: View = { context, width: 0, height: 0, focal: 1, centreY: 0, camera: CAMERA };
   const level = () => LEVELS[progress.level];
-  const bin = () => ({ x: binX(level(), clock), z: level().distance });
+  const bin = () => binAt(setup, throwLevel.moving, clock);
+  const air = () => airAt(setup.fans, clock);
 
   function showScore() {
     const dots = Array.from({ length: IN_A_ROW_TO_LEVEL_UP }, (_, i) =>
@@ -97,84 +121,128 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
     context.closePath();
   }
 
+  function moveStreaks(dt: number) {
+    const { x, z } = air();
+    for (const streak of streaks) {
+      streak.x += x * 1.2 * dt;
+      streak.z += z * 1.2 * dt;
+      if (streak.x > STREAK_BOX.x) streak.x -= STREAK_BOX.x * 2;
+      if (streak.x < -STREAK_BOX.x) streak.x += STREAK_BOX.x * 2;
+      if (streak.z > STREAK_BOX.far) streak.z -= STREAK_BOX.far - STREAK_BOX.near;
+      if (streak.z < STREAK_BOX.near) streak.z += STREAK_BOX.far - STREAK_BOX.near;
+    }
+  }
+
   function drawStreaks() {
-    if (wind === 0) return;
-    const strength = Math.abs(wind);
-    const direction = Math.sign(wind);
-    const speed = 1.2 + strength * 1.4;
+    const { x, z } = air();
+    const strength = Math.sqrt(x * x + z * z);
+    if (strength < 0.1) return;
     const length = 0.35 + strength * 0.25;
-    const count = Math.min(STREAKS.length, Math.round(8 + strength * 6));
+    const count = Math.min(streaks.length, Math.round(8 + strength * 6));
     context.lineCap = "round";
     for (let i = 0; i < count; i++) {
-      const streak = STREAKS[i];
-      const along = (((streak.x * 12 + clock * speed * direction) % 12) + 12) % 12;
-      const x = along - 6;
-      const fade = Math.sin((along / 12) * Math.PI);
+      const streak = streaks[i];
+      const fade = Math.min(
+        1,
+        (STREAK_BOX.x - Math.abs(streak.x)) / 1.5,
+        (streak.z - STREAK_BOX.near) / 1.5,
+        (STREAK_BOX.far - streak.z) / 1.5,
+      );
       context.beginPath();
       for (let t = 0; t <= 6; t++) {
-        const px = x - direction * length * (t / 6);
+        const back = (length * t) / 6 / strength;
         const wave = Math.sin(clock * 6 + i + t) * 0.03;
-        const q = project(view, { x: px, y: streak.y + wave, z: streak.z });
+        const q = project(view, {
+          x: streak.x - x * back,
+          y: streak.y + wave,
+          z: streak.z - z * back,
+        });
         if (t === 0) context.moveTo(q.x, q.y);
         else context.lineTo(q.x, q.y);
       }
       const q = project(view, streak);
       context.lineWidth = Math.max(2, 0.03 * q.s);
-      context.strokeStyle = `rgba(47, 74, 110, ${0.55 * fade})`;
+      context.strokeStyle = `rgba(47, 74, 110, ${0.55 * Math.max(0, fade)})`;
       context.stroke();
     }
   }
 
+  function drawFansBehindBin() {
+    for (const fan of setup.fans) {
+      if (fan.kind === "toward")
+        drawFloorFan(view, bin().x, setup.distance + 1.4, fan.strength, clock);
+      if (fan.kind === "side")
+        drawDeskFan(view, fan.strength > 0 ? -2.0 : 2.0, 3.65, fan.strength, clock);
+      if (fan.kind === "sweep") drawDeskFan(view, -2.0, 3.65, air().x, clock);
+    }
+  }
+
+  function drawFansInFront() {
+    for (const fan of setup.fans) {
+      if (fan.kind === "ceiling")
+        drawCeilingFan(view, 0, (START.z + setup.distance) / 2, fan.strength, clock);
+      if (fan.kind === "behind") drawFanBehind(view, fan.strength, clock);
+    }
+  }
+  function arrow(x: number, y: number, angle: number) {
+    const pulse = Math.sin(clock * 6) * 3;
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.beginPath();
+    context.moveTo(-18 + pulse, 0);
+    context.lineTo(8 + pulse, 0);
+    context.lineWidth = 7;
+    context.lineCap = "round";
+    context.strokeStyle = PALETTE.terracotta;
+    context.stroke();
+    context.beginPath();
+    context.moveTo(20 + pulse, 0);
+    context.lineTo(6 + pulse, -11);
+    context.lineTo(6 + pulse, 11);
+    context.closePath();
+    context.fillStyle = PALETTE.terracotta;
+    context.fill();
+    context.restore();
+  }
+
   function drawWindCard() {
-    const strength = Math.abs(wind);
-    const word =
-      strength === 0 ? "No wind" : strength <= 1 ? "Light" : strength <= 2 ? "Breezy" : "Strong";
-    context.font = `800 24px ${FONT}`;
+    const rows = setup.fans.map((fan) => {
+      const strength = Math.abs(fan.strength);
+      const word = strength <= 1 ? "Light" : strength <= 2 ? "Breezy" : "Strong";
+      const push = fan.kind === "sweep" ? air().x : fan.strength;
+      const angle =
+        fan.kind === "ceiling" || fan.kind === "toward"
+          ? Math.PI / 2
+          : fan.kind === "behind"
+            ? -Math.PI / 2
+            : push > 0
+              ? 0
+              : Math.PI;
+      return { text: `${word} ${WHERE[fan.kind]}`.trim(), angle };
+    });
+    context.font = `800 22px ${FONT}`;
     context.textBaseline = "middle";
-    const arrow = strength === 0 ? 0 : 30 + strength * 22;
-    const label = strength === 0 ? "" : "WIND";
-    const labelWidth = label ? context.measureText(label).width + 14 : 0;
-    const wordWidth = context.measureText(word).width;
-    const w = labelWidth + arrow + (arrow ? 16 : 0) + wordWidth + 32;
-    const x = view.width / 2 - w / 2;
+    context.textAlign = "left";
+    const texts = rows.length ? rows.map((row) => row.text) : ["No wind"];
+    const textWidth = Math.max(...texts.map((text) => context.measureText(text).width));
+    const w = textWidth + (rows.length ? 64 : 0) + 32;
+    const h = 16 + texts.length * 38;
+    const x = 12;
     const y = 12;
-    roundRect(x, y, w, 52, 10);
+    roundRect(x, y, w, h, 10);
     context.fillStyle = PALETTE.paper;
     context.fill();
     context.lineWidth = 3;
     context.strokeStyle = INK;
     context.stroke();
-    context.fillStyle = INK;
-    context.textAlign = "left";
-    let cursor = x + 16;
-    if (label) {
-      context.font = `800 16px ${FONT}`;
-      context.fillText(label, cursor, y + 27);
-      cursor += labelWidth;
-      const tip = wind > 0 ? cursor + arrow : cursor;
-      const tail = wind > 0 ? cursor : cursor + arrow;
-      const pulse = Math.sin(clock * 6) * 3 * Math.sign(wind);
-      context.beginPath();
-      context.moveTo(tail, y + 26);
-      context.lineTo(tip + pulse, y + 26);
-      context.lineWidth = 8;
-      context.strokeStyle = PALETTE.terracotta;
-      context.lineCap = "round";
-      context.stroke();
-      context.beginPath();
-      context.moveTo(tip + pulse + Math.sign(wind) * 6, y + 26);
-      context.lineTo(tip + pulse - Math.sign(wind) * 12, y + 13);
-      context.lineTo(tip + pulse - Math.sign(wind) * 12, y + 39);
-      context.closePath();
-      context.fillStyle = PALETTE.terracotta;
-      context.fill();
-      cursor += arrow + 16;
-      context.font = `800 24px ${FONT}`;
+    texts.forEach((text, i) => {
+      const rowY = y + 27 + i * 38;
+      if (rows.length) arrow(x + 38, rowY, rows[i].angle);
       context.fillStyle = INK;
-    }
-    context.fillText(word, cursor, y + 27);
+      context.fillText(text, x + (rows.length ? 72 : 16), rowY + 1);
+    });
   }
-
   function drawBinBack() {
     const { x, z } = bin();
     shape(view, ring(x, 0.001, z, BIN_RADIUS * 1.1), "rgba(0, 0, 0, 0.12)", false);
@@ -262,7 +330,7 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
     ghost.v = launch(drag.aim, drag.power);
     context.fillStyle = "rgba(43, 43, 43, 0.5)";
     for (let i = 1; i < 360; i++) {
-      step(ghost, STEP, 0, { x: 1000, z: 1000 });
+      step(ghost, STEP, { x: 0, y: 0, z: 0 }, { x: 1000, z: 1000 });
       if (ghost.state !== "flying") break;
       if (ghost.v.y < 0 && ghost.p.y <= BIN_HEIGHT) {
         shape(
@@ -298,7 +366,8 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
   }
 
   function draw(now: number) {
-    drawRoom(view, clock, wind);
+    drawRoom(view, clock);
+    drawFansBehindBin();
     drawStreaks();
     const ballBehind = ball.state === "in" || ball.p.z > bin().z;
     drawBinBack();
@@ -306,6 +375,7 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
     drawBinFront();
     if (!ballBehind) drawBall();
     drawPath();
+    drawFansInFront();
     drawWindCard();
     drawBanner(now);
   }
@@ -346,9 +416,10 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     clock += dt;
+    moveStreaks(dt);
     if (ball.state !== "ready") {
       for (let t = 0; t < dt; t += STEP) {
-        const hit = step(ball, STEP, wind, bin());
+        const hit = step(ball, STEP, air(), bin());
         if (hit === "in") {
           scored(now);
           resetAt = now + RESULT_PAUSE;
@@ -358,7 +429,7 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
           resetAt = now + RESULT_PAUSE;
         }
       }
-      if (ball.state === "in" && level().moving) ball.p.x = bin().x;
+      if (ball.state === "in" && throwLevel.moving) ball.p.x = bin().x;
       if (ball.state === "flying" && (ball.p.z > BACK_WALL || Math.abs(ball.p.x) > 8)) {
         ball.state = "missed";
         missed(now);
@@ -368,7 +439,8 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
     if (resetAt && now > resetAt) {
       resetAt = 0;
       ball = newBall();
-      wind = windFor(level(), Math.random);
+      throwLevel = level();
+      setup = rollSetup(throwLevel, Math.random);
       play("paper_scrunch");
     }
     draw(now);
@@ -437,7 +509,7 @@ export function mountToss(root: HTMLElement, goHome: () => void): () => void {
   window.addEventListener("resize", resize);
   resize();
   showScore();
-  say(`Level ${progress.level + 1}`, performance.now(), 1500);
+  say(`Level ${progress.level + 1}: get 3 in`, performance.now(), 1800);
   frame = requestAnimationFrame(tick);
 
   return () => {
