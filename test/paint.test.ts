@@ -1,57 +1,65 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PICTURES as pictures, boardOf, colourDone } from "../src/paint/regions";
+import {
+  PAINTINGS,
+  biggestLeft,
+  colourDone,
+  colourProgress,
+  decodeRuns,
+  isDone,
+  nextColour,
+  type Painting,
+} from "../src/paint/sheet";
 
-const tiny = {
+const tiny: Painting = {
   id: "tiny",
   title: "Tiny",
-  colours: { ".": "#fff", r: "#f00" },
-  rows: ["rr..", "rr..", "..rr", "..rr"],
+  artist: "",
+  width: 4,
+  height: 1,
+  colours: ["#fff", "#f00"],
+  regions: [
+    [0, 0, 0, 1],
+    [1, 1, 0, 2],
+    [0, 3, 0, 3],
+  ],
 };
 
+const runsOf = (pairs: number[]) => new Uint16Array(pairs).buffer;
+
 describe("paint by numbers", () => {
-  it("splits areas by colour and by touching cells", () => {
-    const board = boardOf(tiny);
-    expect(board.regions.map((region) => [region.colour, region.cells.length])).toEqual([
-      [1, 4],
-      [0, 4],
-      [0, 4],
-      [1, 4],
-    ]);
-    expect(board.cellRegion[0]).toBe(board.cellRegion[5]);
-    expect(board.cellRegion[0]).not.toBe(board.cellRegion[15]);
+  it("unpacks run lengths into a region for every pixel", () => {
+    expect(Array.from(decodeRuns(runsOf([0, 1, 1, 2, 2, 1]), 4))).toEqual([0, 1, 1, 2]);
   });
 
-  it("puts each number on a cell inside its own area, away from the edge", () => {
-    const board = boardOf({
-      ...tiny,
-      rows: ["rrrrr", "rrrrr", "rrrrr", "....."],
-    });
-    expect(board.regions[0].label).toBe(7);
-    for (const picture of pictures) {
-      const { regions, cellRegion } = boardOf(picture);
-      regions.forEach((region, i) => expect(cellRegion[region.label]).toBe(i));
-    }
+  it("refuses data that does not cover the picture", () => {
+    expect(() => decodeRuns(runsOf([0, 3]), 4)).toThrow();
   });
 
-  it("knows when every area of a colour is painted", () => {
-    const board = boardOf(tiny);
-    expect(colourDone(board, [true, false, false, false], 1)).toBe(false);
-    expect(colourDone(board, [true, false, false, true], 1)).toBe(true);
+  it("tracks each colour and the whole picture", () => {
+    const painted = [true, false, false];
+    expect(colourProgress(tiny, painted, 0)).toEqual({ done: 1, total: 2 });
+    expect(colourDone(tiny, painted, 0)).toBe(false);
+    expect(nextColour(tiny, [true, true, false], 1)).toBe(0);
+    expect(isDone(tiny, [true, true, true])).toBe(true);
   });
 
-  it("draws every picture with even rows, known colours and areas big enough to tap", () => {
-    expect(pictures.length).toBe(20);
-    for (const picture of pictures) {
-      const width = picture.rows[0].length;
-      for (const row of picture.rows) {
-        expect(row.length, picture.id).toBe(width);
-        for (const key of row) expect(picture.colours, picture.id).toHaveProperty(key);
-      }
-      const board = boardOf(picture);
-      for (const region of board.regions) {
-        expect(region.cells.length, `${picture.id} area at ${region.cells[0]}`).toBeGreaterThan(1);
-      }
-      expect(board.regions.length, picture.id).toBeLessThan(60);
+  it("finds the biggest area still to paint in a colour", () => {
+    expect(biggestLeft(tiny, [false, false, false], 0)).toBe(2);
+    expect(biggestLeft(tiny, [false, false, true], 0)).toBe(0);
+    expect(biggestLeft(tiny, [true, false, true], 0)).toBe(-1);
+  });
+
+  it("ships data that matches every painting", () => {
+    for (const painting of PAINTINGS) {
+      const file = readFileSync(`public/paintings/${painting.id}.bin`);
+      const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+      const regionOf = decodeRuns(buffer, painting.width * painting.height);
+      painting.regions.forEach(([colour, x, y], i) => {
+        expect(regionOf[y * painting.width + x], `${painting.id} label ${i}`).toBe(i);
+        expect(colour).toBeLessThan(painting.colours.length);
+      });
+      expect(regionOf.reduce((a, b) => Math.max(a, b), 0)).toBe(painting.regions.length - 1);
     }
   });
 });

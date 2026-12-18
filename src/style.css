@@ -585,15 +585,73 @@ svg.tile-icon {
   }
 }
 
-.picture.square {
-  width: 136px;
-  height: 136px;
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.painting {
+  position: relative;
+  display: block;
+  width: 44%;
+  max-width: 220px;
+  margin: 6px;
+  border: 4px solid #fff;
+  border-radius: 12px;
+  overflow: hidden;
   background: #fff;
 }
 
-.picture.square canvas {
-  width: 100% !important;
-  height: 100% !important;
+.painting img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  -webkit-filter: grayscale(1) contrast(0.6) brightness(1.25);
+  filter: grayscale(1) contrast(0.6) brightness(1.25);
+}
+
+.painting.started img {
+  -webkit-filter: grayscale(0.5);
+  filter: grayscale(0.5);
+}
+
+.painting.done img {
+  -webkit-filter: none;
+  filter: none;
+}
+
+.painting .tick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--felt);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  text-align: center;
+}
+
+.painting .progress {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.painting .progress span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--felt);
 }
 
 .paint {
@@ -614,27 +672,62 @@ svg.tile-icon {
 }
 
 .art {
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
-  touch-action: manipulation;
+  position: absolute;
+  top: 0;
+  left: 0;
+  touch-action: none;
 }
 
 .palette {
   flex: none;
-  padding: 8px 4px 12px;
+  padding: 6px 8px 10px;
   background: var(--bar);
+  white-space: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   text-align: center;
 }
 
 .swatch {
+  position: relative;
   width: 64px;
   height: 64px;
-  margin: 4px;
-  border: 3px solid rgba(0, 0, 0, 0.35);
+  margin: 2px;
+  padding: 0;
+  border: 0;
   border-radius: 32px;
+  background: transparent;
   color: var(--navy);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
   vertical-align: middle;
+  transition:
+    -webkit-transform 0.15s,
+    transform 0.15s;
+}
+
+.swatch svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.swatch .track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 5;
+}
+
+.swatch .done {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.swatch span {
+  position: relative;
 }
 
 .swatch.dark {
@@ -642,21 +735,23 @@ svg.tile-icon {
 }
 
 .swatch.on {
-  border: 5px solid #fff;
-  box-shadow: 0 0 0 3px var(--navy);
-  transform: scale(1.12);
+  -webkit-transform: scale(1.15);
+  transform: scale(1.15);
+}
+
+.swatch.on .track {
+  stroke: #ffd84d;
 }
 
 .swatch.finished {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 @media (max-width: 400px) {
   .swatch {
-    width: 52px;
-    height: 52px;
-    margin: 3px;
-    font-size: 22px;
+    width: 54px;
+    height: 54px;
+    font-size: 19px;
   }
 }
 
