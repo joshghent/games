@@ -11,6 +11,7 @@ export interface Puzzle {
   rows: number;
   seed: number;
   pieces: Piece[];
+  tray: number[];
 }
 
 export interface Area {
@@ -23,8 +24,6 @@ export interface Area {
 export const COUNTS = [12, 24, 48, 96];
 const GRIDS: Record<number, [number, number]> = { 12: [4, 3], 24: [6, 4], 48: [8, 6], 96: [12, 8] };
 const SNAP_DISTANCE = 0.35;
-const SLOT_SIZE = 1.15;
-const FRAME_CLEARANCE = 0.15;
 
 export function random(seed: number) {
   let state = seed >>> 0;
@@ -43,7 +42,9 @@ export function newPuzzle(count: number, landscape: boolean, seed: number): Puzz
   const rows = landscape ? short : long;
   const pieces: Piece[] = [];
   for (let i = 0; i < cols * rows; i++) pieces.push({ x: 0, y: 0, placed: false });
-  return { cols, rows, seed, pieces };
+  const tray = pieces.map((_, i) => i);
+  shuffle(tray, random(seed + 1));
+  return { cols, rows, seed, pieces, tray };
 }
 
 export function sidesOf(puzzle: Puzzle, index: number): Side[] {
@@ -81,38 +82,8 @@ export function fits(puzzle: Puzzle, index: number, x: number, y: number) {
 
 export const isDone = (puzzle: Puzzle) => puzzle.pieces.every((piece) => piece.placed);
 
-export function slots(puzzle: Puzzle, table: Area, count: number, next: () => number) {
-  const found: { x: number; y: number }[] = [];
-  const overlapsFrame = (x: number, y: number) =>
-    x + 1 > -FRAME_CLEARANCE &&
-    x < puzzle.cols + FRAME_CLEARANCE &&
-    y + 1 > -FRAME_CLEARANCE &&
-    y < puzzle.rows + FRAME_CLEARANCE;
-  for (let y = table.top + 0.05; y + 1 <= table.bottom; y += SLOT_SIZE) {
-    for (let x = table.left + 0.05; x + 1 <= table.right; x += SLOT_SIZE) {
-      if (!overlapsFrame(x, y)) found.push({ x, y });
-    }
-  }
-  while (found.length < count) {
-    found.push({
-      x: table.left + next() * (table.right - table.left - 1),
-      y: table.top + next() * (table.bottom - table.top - 1),
-    });
-  }
-  return found;
-}
-
-export function scatter(puzzle: Puzzle, table: Area, next: () => number, edgesFirst = false) {
-  const loose = puzzle.pieces.map((_, i) => i).filter((i) => !puzzle.pieces[i].placed);
-  shuffle(loose, next);
-  const places = slots(puzzle, table, loose.length, next);
-  if (edgesFirst) loose.sort((a, b) => Number(isEdge(puzzle, b)) - Number(isEdge(puzzle, a)));
-  else shuffle(places, next);
-  loose.forEach((index, i) => {
-    puzzle.pieces[index].x = places[i].x;
-    puzzle.pieces[index].y = places[i].y;
-  });
-}
+export const trayPieces = (puzzle: Puzzle, edgesOnly: boolean) =>
+  puzzle.tray.filter((index) => !edgesOnly || isEdge(puzzle, index));
 
 function shuffle<T>(items: T[], next: () => number) {
   for (let i = items.length - 1; i > 0; i--) {

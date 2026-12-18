@@ -348,16 +348,9 @@ svg.tile-icon {
 
 .preview {
   display: block;
-  max-width: 90%;
-  max-height: 40vh;
   margin: 16px auto 0;
   border: 4px solid #fff;
   border-radius: 12px;
-}
-
-.choose .big-button {
-  min-width: 120px;
-  font-size: 30px;
 }
 
 .table {
@@ -388,14 +381,126 @@ svg.tile-icon {
     top 0.2s ease-out;
 }
 
-.piece.lifted {
-  -webkit-filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+.still .piece {
+  transition: none;
 }
 
-.table.still .piece,
-.piece.no-anim {
+.jigsaw {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tray {
+  position: relative;
+  flex: none;
+  height: 124px;
+  border-top: 3px solid rgba(255, 255, 255, 0.4);
+  background: var(--bar);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.piece.in-tray {
+  position: static;
+  flex: none;
+  margin: 0 -6px;
   transition: none;
+}
+
+.piece.dragging {
+  position: fixed;
+  z-index: 3000;
+  transition: none;
+  -webkit-filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5));
+}
+
+.tray-note {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  left: 16px;
+  margin: 0;
+  font-size: 20px;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.bar button.on {
+  background: #ffd84d;
+}
+
+.table.peek .guide {
+  opacity: 1;
+}
+
+.table.peek .frame {
+  z-index: 500;
+}
+
+@media (max-height: 700px) {
+  .tray {
+    height: 100px;
+  }
+}
+
+.counts {
+  margin-bottom: 8px;
+}
+
+.count {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: top;
+}
+
+.count svg {
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 255, 255, 0.35);
+}
+
+.count.on svg {
+  fill: #ffd84d;
+}
+
+.count span {
+  position: absolute;
+  top: 59%;
+  left: 47%;
+  color: var(--navy);
+  font-size: 30px;
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 400px) {
+  .count {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+.choose .start {
+  min-width: 240px;
+  font-size: 30px;
 }
 
 .win.bottom {

@@ -55,7 +55,11 @@ export function wakeSound() {
     context = new AudioContextClass();
     for (const name of FILES) loadFile(context, name);
   }
-  if (context.state === "suspended") context.resume();
+  if (context.state !== "running") context.resume();
+  const silence = context.createBufferSource();
+  silence.buffer = context.createBuffer(1, 1, 22050);
+  silence.connect(context.destination);
+  silence.start(0);
 }
 
 export function play(sound: Sound, pitch = 1) {

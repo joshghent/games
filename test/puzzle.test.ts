@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fits, isEdge, newPuzzle, random, scatter, sidesOf } from "../src/jigsaw/puzzle";
+import { fits, isEdge, newPuzzle, sidesOf, trayPieces } from "../src/jigsaw/puzzle";
 
 describe("puzzle", () => {
   it("uses a wider grid for landscape pictures", () => {
@@ -27,22 +27,16 @@ describe("puzzle", () => {
     expect(fits(puzzle, 5, 2, 1)).toBe(false);
   });
 
-  it("scatters pieces around the frame when there is room", () => {
-    const puzzle = newPuzzle(12, true, 1);
-    scatter(puzzle, { left: -4, top: -1, right: 8, bottom: 4 }, random(3));
-    for (const piece of puzzle.pieces) {
-      const onFrame = piece.x + 1 > 0 && piece.x < 4 && piece.y + 1 > 0 && piece.y < 3;
-      expect(onFrame).toBe(false);
-    }
+  it("starts with every piece in the tray in a shuffled order", () => {
+    const puzzle = newPuzzle(24, true, 1);
+    expect(puzzle.tray.slice().sort((a, b) => a - b)).toEqual(puzzle.pieces.map((_, i) => i));
+    expect(puzzle.tray).not.toEqual(puzzle.pieces.map((_, i) => i));
   });
 
-  it("puts edge pieces in the first slots when gathering edges", () => {
+  it("shows only edge pieces from the tray when asked", () => {
     const puzzle = newPuzzle(24, true, 1);
-    scatter(puzzle, { left: -8, top: -1, right: 14, bottom: 5 }, random(3), true);
-    const order = puzzle.pieces
-      .map((piece, i) => ({ i, key: piece.y * 100 + piece.x }))
-      .sort((a, b) => a.key - b.key)
-      .map(({ i }) => isEdge(puzzle, i));
-    expect(order.indexOf(false)).toBe(16);
+    expect(trayPieces(puzzle, true)).toHaveLength(16);
+    expect(trayPieces(puzzle, true).every((i) => isEdge(puzzle, i))).toBe(true);
+    expect(trayPieces(puzzle, false)).toHaveLength(24);
   });
 });
