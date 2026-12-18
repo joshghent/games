@@ -638,3 +638,147 @@ svg.tile-icon {
     font-size: 22px;
   }
 }
+
+.words {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.grid-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 6px;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+}
+
+.letter {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--tile);
+  height: var(--tile);
+  margin: 3px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.15);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--tile) * 0.58);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.letter.filled {
+  border-color: #fff;
+  background: #fff;
+  color: var(--navy);
+}
+
+.letter.hinted {
+  border-color: #fff;
+  background: #fff;
+  color: #b7c0cc;
+}
+
+.letter.right,
+.key.right {
+  border-color: #2a8a35;
+  background: #3fae4a;
+  color: #fff;
+}
+
+.letter.near,
+.key.near {
+  border-color: #c98a10;
+  background: #f2b134;
+  color: var(--navy);
+}
+
+.letter.wrong,
+.key.wrong {
+  border-color: #545e6b;
+  background: #6b7785;
+  color: #fff;
+}
+
+.letter.right::after,
+.letter.near::after {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: calc(var(--tile) * 0.24);
+  line-height: 1;
+}
+
+.letter.right::after {
+  content: "✓";
+}
+
+.letter.near::after {
+  content: "●";
+}
+
+.message {
+  min-height: 28px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.keyboard {
+  flex: none;
+  padding: 6px 2px 10px;
+  background: var(--bar);
+}
+
+.keys {
+  display: flex;
+  justify-content: center;
+}
+
+.key {
+  width: var(--key);
+  height: calc(var(--key) * 1.15);
+  max-height: 72px;
+  margin: 3px 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--navy);
+  font-size: calc(var(--key) * 0.5);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.key.wide {
+  width: calc(var(--key) * 1.5);
+  font-size: calc(var(--key) * 0.32);
+  text-transform: none;
+}
+
+.bar button:disabled {
+  opacity: 0.4;
+}
+
+.win.answer p {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}

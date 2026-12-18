@@ -3,6 +3,7 @@ import { mountSolitaire } from "./solitaire/view";
 import { mountPictureList } from "./jigsaw/list";
 import { mountJigsaw } from "./jigsaw/play";
 import { mountPaint, mountPaintList } from "./paint/view";
+import { mountWords } from "./words/view";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -38,6 +39,17 @@ function showHome() {
         Paint by Numbers
         <small>Pictures finished: ${load("paintCount", 0)}</small>
       </a>
+      <a class="tile" href="#words">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <rect x="2" y="22" width="11" height="20" rx="2" fill="#3fae4a" />
+          <rect x="14.5" y="22" width="11" height="20" rx="2" fill="#f2b134" />
+          <rect x="27" y="22" width="11" height="20" rx="2" fill="#6b7785" />
+          <rect x="39.5" y="22" width="11" height="20" rx="2" fill="#3fae4a" />
+          <rect x="52" y="22" width="11" height="20" rx="2" fill="#6b7785" />
+        </svg>
+        Five Letters
+        <small>Words found: ${load("wordsWon", 0)}</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -68,6 +80,8 @@ function route() {
     unmount = mountPictureList(app, goHome);
   } else if (hash.indexOf("#jigsaw/") === 0) {
     unmount = mountJigsaw(app, hash.slice(8), goToPictures, goHome);
+  } else if (hash === "#words") {
+    unmount = mountWords(app, goHome);
   } else if (hash === "#paint") {
     unmount = mountPaintList(app, goHome);
   } else if (hash.indexOf("#paint/") === 0) {
