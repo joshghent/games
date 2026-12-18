@@ -29,17 +29,20 @@ export interface Flight {
 }
 
 export const PACES: Record<Speed, Pace> = {
-  gentle: { scroll: 0.18, gravity: 1.0, flap: 0.42, gap: 0.4, spacing: 0.8, drift: 0.2 },
-  steady: { scroll: 0.25, gravity: 1.25, flap: 0.46, gap: 0.34, spacing: 0.7, drift: 0.28 },
-  brisk: { scroll: 0.32, gravity: 1.5, flap: 0.5, gap: 0.3, spacing: 0.62, drift: 0.35 },
+  gentle: { scroll: 0.3, gravity: 1.6, flap: 0.55, gap: 0.36, spacing: 0.75, drift: 0.2 },
+  steady: { scroll: 0.42, gravity: 2.1, flap: 0.62, gap: 0.32, spacing: 0.68, drift: 0.28 },
+  brisk: { scroll: 0.58, gravity: 2.6, flap: 0.7, gap: 0.29, spacing: 0.62, drift: 0.35 },
 };
 
 export const BIRD_X = 0.35;
 export const BIRD_RADIUS = 0.04;
-export const HEDGE_WIDTH = 0.16;
+export const HEDGE_WIDTH = 0.14;
 export const GROUND = 0.9;
 export const HEARTS = 3;
-const MAX_FALL = 0.9;
+const MAX_FALL = 1.3;
+const SPEED_UP_PER_HEDGE = 0.02;
+const MOST_SPEED_UP = 0.5;
+const FORGIVENESS = 0.8;
 const SAFE_SECONDS = 1.5;
 const FIRST_HEDGE = 1.4;
 
@@ -67,24 +70,46 @@ function nextGap(previous: number, pace: Pace, next: () => number) {
   return Math.max(lowest, Math.min(highest, wanted));
 }
 
+export const scrollSpeed = (flight: Flight) =>
+  PACES[flight.speed].scroll * (1 + Math.min(MOST_SPEED_UP, flight.score * SPEED_UP_PER_HEDGE));
+
 export function hitsHedge(flight: Flight, hedge: Hedge) {
   const gap = PACES[flight.speed].gap;
-  const overlapsAcross =
-    BIRD_X + BIRD_RADIUS > hedge.x && BIRD_X - BIRD_RADIUS < hedge.x + HEDGE_WIDTH;
-  const inGap =
-    flight.y - BIRD_RADIUS > hedge.gapY - gap / 2 && flight.y + BIRD_RADIUS < hedge.gapY + gap / 2;
-  return overlapsAcross && !inGap;
+  const nearestX = Math.max(hedge.x, Math.min(hedge.x + HEDGE_WIDTH, BIRD_X));
+  const top = hedge.gapY - gap / 2;
+  const bottom = hedge.gapY + gap / 2;
+  const nearestY =
+    flight.y < top
+      ? flight.y
+      : flight.y > bottom
+        ? flight.y
+        : flight.y - top < bottom - flight.y
+          ? top
+          : bottom;
+  const insideGapColumn = flight.y > top && flight.y < bottom;
+  const dx = BIRD_X - nearestX;
+  const dy = flight.y - nearestY;
+  const reach = BIRD_RADIUS * FORGIVENESS;
+  if (!insideGapColumn && dx === 0) return true;
+  return dx * dx + dy * dy < reach * reach;
 }
 
-export function step(flight: Flight, dt: number, next: () => number, edge = 1.2): Event {
+export function step(
+  flight: Flight,
+  dt: number,
+  next: () => number,
+  edge = 1.2,
+  ceiling = 0,
+): Event {
   if (!flight.started || flight.hearts <= 0) return null;
   const pace = PACES[flight.speed];
   let event: Event = null;
   flight.vy = Math.min(MAX_FALL, flight.vy + pace.gravity * dt);
-  flight.y = Math.max(BIRD_RADIUS, flight.y + flight.vy * dt);
+  flight.y = Math.max(ceiling + BIRD_RADIUS, flight.y + flight.vy * dt);
   flight.safeFor = Math.max(0, flight.safeFor - dt);
 
-  for (const hedge of flight.hedges) hedge.x -= pace.scroll * dt;
+  const scroll = scrollSpeed(flight);
+  for (const hedge of flight.hedges) hedge.x -= scroll * dt;
   flight.hedges = flight.hedges.filter((hedge) => hedge.x + HEDGE_WIDTH > -0.5);
   const last = flight.hedges[flight.hedges.length - 1];
   if (!last || last.x + pace.spacing < edge + 0.2) {

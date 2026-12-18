@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { BIRD_X, HEARTS, PACES, flap, hitsHedge, newFlight, step } from "../src/fly/flight";
+import {
+  BIRD_RADIUS,
+  BIRD_X,
+  HEARTS,
+  HEDGE_WIDTH,
+  PACES,
+  flap,
+  hitsHedge,
+  newFlight,
+  scrollSpeed,
+  step,
+} from "../src/fly/flight";
 
 const still = () => 0.5;
 
@@ -63,5 +74,40 @@ describe("hop along", () => {
         }
       }
     }
+  });
+});
+
+describe("hop along collisions", () => {
+  const atGap = (y: number, x = BIRD_X - HEDGE_WIDTH / 2) => {
+    const flight = newFlight("gentle");
+    flight.y = y;
+    return hitsHedge(flight, { x, gapY: 0.5, passed: false });
+  };
+  const half = PACES.gentle.gap / 2;
+
+  it("lets the bird through the middle of a gap", () => {
+    expect(atGap(0.5)).toBe(false);
+  });
+
+  it("forgives a light graze on the edge of a gap", () => {
+    expect(atGap(0.5 - half + BIRD_RADIUS * 0.9)).toBe(false);
+  });
+
+  it("hits when the bird is clearly in the hedge", () => {
+    expect(atGap(0.5 - half - 0.02)).toBe(true);
+    expect(atGap(0.5 + half + 0.02)).toBe(true);
+  });
+
+  it("does not hit a hedge the bird has not reached", () => {
+    expect(atGap(0.1, BIRD_X + BIRD_RADIUS * 0.9)).toBe(false);
+  });
+
+  it("speeds up the longer the flight lasts, up to a limit", () => {
+    const flight = newFlight("brisk");
+    const start = scrollSpeed(flight);
+    flight.score = 10;
+    expect(scrollSpeed(flight)).toBeGreaterThan(start);
+    flight.score = 1000;
+    expect(scrollSpeed(flight)).toBeCloseTo(start * 1.5);
   });
 });

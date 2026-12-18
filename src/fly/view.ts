@@ -7,6 +7,7 @@ import {
   PACES,
   flap,
   newFlight,
+  scrollSpeed,
   step,
   type Flight,
   type Speed,
@@ -26,11 +27,30 @@ const SPEEDS: [Speed, string][] = [
   ["brisk", "Brisk"],
 ];
 const CLOUDS = [
-  [0.2, 0.12, 0.09],
-  [0.9, 0.22, 0.07],
-  [1.5, 0.1, 0.1],
-  [2.2, 0.28, 0.06],
+  [0.2, 0.12, 0.07],
+  [0.9, 0.22, 0.05],
+  [1.5, 0.08, 0.08],
+  [2.2, 0.28, 0.05],
 ];
+const INK = "#2b2b2b";
+const COLOURS = {
+  sky: "#cfe6ea",
+  sun: "#e0a93b",
+  cloud: "#f7f4ea",
+  farHill: "#8fb8a4",
+  nearHill: "#9cc47a",
+  ground: "#c9a46a",
+  grass: "#6f9e4f",
+  hedge: "#4f8a4a",
+  hedgeLight: "#67a35c",
+  body: "#e0a93b",
+  belly: "#f7f4ea",
+  wing: "#3f8f8a",
+  beak: "#c8553d",
+};
+const FLOWERS = ["#c8553d", "#f7f4ea", "#e0a93b"];
+const BIRD_ACROSS = 0.22;
+const WIDE_ENOUGH = 0.9;
 
 export const bestScore = () => {
   const { best } = load<Record>(SAVE_KEY, {
@@ -106,82 +126,153 @@ export function mountFly(root: HTMLElement, goHome: () => void): () => void {
     context.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
-  const unit = () => height;
+  const unit = () => Math.min(height, width * WIDE_ENOUGH);
+  const top = () => height - unit();
+  const screenX = (x: number) => (x - BIRD_X) * unit() + width * BIRD_ACROSS;
+  const screenY = (y: number) => top() + y * unit();
+  const ceiling = () => -top() / unit();
+  const edge = () => BIRD_X + (width * (1 - BIRD_ACROSS)) / unit() + HEDGE_WIDTH;
 
-  function circle(x: number, y: number, radius: number, fill: string) {
+  function circle(x: number, y: number, radius: number, fill: string, outline = true) {
     context.beginPath();
     context.arc(x, y, radius, 0, Math.PI * 2);
     context.fillStyle = fill;
     context.fill();
+    if (outline) {
+      context.lineWidth = 2.5;
+      context.strokeStyle = INK;
+      context.stroke();
+    }
+  }
+
+  function blob(circles: number[][], fill: string) {
+    context.lineWidth = 5;
+    context.strokeStyle = INK;
+    for (const [x, y, r] of circles) {
+      context.beginPath();
+      context.arc(x, y, r, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.fillStyle = fill;
+    for (const [x, y, r] of circles) {
+      context.beginPath();
+      context.arc(x, y, r, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  function hills(base: number, size: number, speed: number, fill: string) {
+    const u = unit();
+    const span = width / u + size * 4;
+    const circles = [];
+    for (let i = 0; i < 6; i++) {
+      const cx = ((((i * size * 1.6 - clock * speed) % span) + span) % span) - size * 2;
+      circles.push([cx * u, screenY(base), size * u]);
+    }
+    blob(circles, fill);
   }
 
   function drawBackground() {
     const u = unit();
-    const sky = context.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, "#7ec8f2");
-    sky.addColorStop(1, "#d7f0fb");
-    context.fillStyle = sky;
+    const scroll = scrollSpeed(flight);
+    context.fillStyle = COLOURS.sky;
     context.fillRect(0, 0, width, height);
-    circle(width - u * 0.14, u * 0.13, u * 0.07, "#ffe066");
+    circle(width - u * 0.16, Math.max(u * 0.14, top() * 0.5), u * 0.07, COLOURS.sun);
     const span = width / u + 0.6;
     for (const [x, y, r] of CLOUDS) {
-      const cx = ((((x - clock * 0.02) % span) + span) % span) - 0.3;
-      circle(cx * u, y * u, r * u, "#ffffff");
-      circle((cx + r) * u, (y + r * 0.2) * u, r * 0.8 * u, "#ffffff");
-      circle((cx - r) * u, (y + r * 0.25) * u, r * 0.7 * u, "#ffffff");
+      const cx = ((((x - clock * scroll * 0.1) % span) + span) % span) - 0.3;
+      const cy = screenY(y) - top() * 0.5;
+      blob(
+        [
+          [cx * u, cy, r * u],
+          [(cx + r * 1.1) * u, cy + r * 0.3 * u, r * 0.75 * u],
+          [(cx - r * 1.1) * u, cy + r * 0.35 * u, r * 0.65 * u],
+        ],
+        COLOURS.cloud,
+      );
     }
-    const hillSpan = width / u + 1.2;
-    for (let i = 0; i < 4; i++) {
-      const cx = ((((i * 0.7 - clock * 0.05) % hillSpan) + hillSpan) % hillSpan) - 0.6;
-      circle(cx * u, GROUND * u + 0.18 * u, 0.36 * u, i % 2 ? "#9fd67a" : "#8cc96a");
-    }
-    context.fillStyle = "#6cc24a";
-    context.fillRect(0, GROUND * u, width, height - GROUND * u);
-    context.fillStyle = "#4fa84a";
-    const stripe = 0.08 * u;
-    const offset = (clock * PACES[flight.speed].scroll * u) % (stripe * 2);
-    for (let x = -offset; x < width; x += stripe * 2) {
-      context.fillRect(x, GROUND * u, stripe, 0.025 * u);
+    hills(GROUND, 0.3, scroll * 0.15, COLOURS.farHill);
+    hills(GROUND, 0.18, scroll * 0.35, COLOURS.nearHill);
+    const groundTop = screenY(GROUND);
+    context.fillStyle = COLOURS.ground;
+    context.fillRect(0, groundTop, width, height - groundTop);
+    context.fillStyle = COLOURS.grass;
+    context.fillRect(0, groundTop, width, 0.03 * u);
+    context.fillStyle = INK;
+    context.fillRect(0, groundTop - 1, width, 2.5);
+    context.fillRect(0, groundTop + 0.03 * u, width, 2);
+    const tick = 0.1 * u;
+    const offset = (clock * scroll * u) % tick;
+    context.lineWidth = 2;
+    context.strokeStyle = "rgba(43, 43, 43, 0.35)";
+    for (let x = -offset; x < width; x += tick) {
+      context.beginPath();
+      context.moveTo(x, groundTop + 0.05 * u);
+      context.lineTo(x - 0.02 * u, groundTop + 0.08 * u);
+      context.stroke();
     }
   }
 
-  function drawHedge(x: number, top: number, bottom: number) {
+  function drawHedge(hedge: { x: number; gapY: number }, from: number, to: number, cap: number) {
     const u = unit();
-    const left = x * u;
+    const left = screenX(hedge.x);
     const w = HEDGE_WIDTH * u;
-    context.fillStyle = "#2f8f3a";
-    context.fillRect(left, top, w, bottom - top);
-    context.fillStyle = "#3fae4a";
-    for (let y = top + w * 0.25; y < bottom; y += w * 0.45) {
-      circle(left + w * 0.3, y, w * 0.2, "#3fae4a");
-      circle(left + w * 0.72, y + w * 0.2, w * 0.17, "#3fae4a");
+    context.beginPath();
+    context.rect(left, from, w, to - from);
+    context.fillStyle = COLOURS.hedge;
+    context.fill();
+    context.lineWidth = 2.5;
+    context.strokeStyle = INK;
+    context.stroke();
+    const lip = w * 0.12;
+    context.beginPath();
+    context.rect(left - lip, cap === from ? from : to - w * 0.3, w + lip * 2, w * 0.3);
+    context.fillStyle = COLOURS.hedgeLight;
+    context.fill();
+    context.stroke();
+    let seed = Math.floor(hedge.gapY * 1000) + (cap === from ? 7 : 3);
+    for (let y = from + w * 0.5; y < to - w * 0.4; y += w * 0.55) {
+      seed = (seed * 16807) % 2147483647;
+      const fx = left + w * (0.2 + (seed % 60) / 100);
+      circle(fx, y, w * 0.12, COLOURS.hedgeLight, false);
+      if (seed % 3 === 0) circle(fx, y, w * 0.05, FLOWERS[seed % FLOWERS.length], false);
     }
-    context.fillStyle = "#256f2e";
-    context.fillRect(left, top, w * 0.12, bottom - top);
   }
 
   function drawHedges() {
-    const u = unit();
     const gap = PACES[flight.speed].gap;
     for (const hedge of flight.hedges) {
-      drawHedge(hedge.x, 0, (hedge.gapY - gap / 2) * u);
-      drawHedge(hedge.x, (hedge.gapY + gap / 2) * u, GROUND * u);
+      const gapTop = screenY(hedge.gapY - gap / 2);
+      const gapBottom = screenY(hedge.gapY + gap / 2);
+      drawHedge(hedge, -10, gapTop, gapTop);
+      drawHedge(hedge, gapBottom, screenY(GROUND), gapBottom);
     }
   }
 
   function drawBird(now: number) {
     const u = unit();
     if (flight.safeFor > 0 && Math.floor(now / 120) % 2) return;
-    const x = BIRD_X * u;
     const bob = flight.started ? 0 : Math.sin(now / 300) * 0.015;
-    const y = (flight.y + bob) * u;
     const r = BIRD_RADIUS * u * 1.15;
-    const tilt = Math.max(-0.5, Math.min(0.6, flight.vy * 0.8));
+    const tilt = Math.max(-0.5, Math.min(0.7, flight.vy * 0.6));
     context.save();
-    context.translate(x, y);
+    context.translate(width * BIRD_ACROSS, screenY(flight.y + bob));
     context.rotate(tilt);
-    circle(0, 0, r, "#ffd23f");
-    circle(-r * 0.1, r * 0.35, r * 0.55, "#fff1a8");
+    context.lineWidth = 2.5;
+    context.strokeStyle = INK;
+    context.beginPath();
+    context.moveTo(r * 0.85, -r * 0.15);
+    context.lineTo(r * 1.45, r * 0.08);
+    context.lineTo(r * 0.85, r * 0.3);
+    context.closePath();
+    context.fillStyle = COLOURS.beak;
+    context.fill();
+    context.stroke();
+    circle(0, 0, r, COLOURS.body);
+    context.beginPath();
+    context.arc(-r * 0.05, r * 0.3, r * 0.55, 0.2, Math.PI - 0.2);
+    context.fillStyle = COLOURS.belly;
+    context.fill();
     const wingUp = now < wingUntil;
     context.beginPath();
     context.ellipse(
@@ -193,17 +284,11 @@ export function mountFly(root: HTMLElement, goHome: () => void): () => void {
       0,
       Math.PI * 2,
     );
-    context.fillStyle = "#f2a91f";
+    context.fillStyle = COLOURS.wing;
     context.fill();
-    circle(r * 0.38, -r * 0.3, r * 0.28, "#ffffff");
-    circle(r * 0.46, -r * 0.3, r * 0.13, "#1f2a44");
-    context.beginPath();
-    context.moveTo(r * 0.85, -r * 0.1);
-    context.lineTo(r * 1.35, r * 0.05);
-    context.lineTo(r * 0.85, r * 0.25);
-    context.closePath();
-    context.fillStyle = "#f57f20";
-    context.fill();
+    context.stroke();
+    circle(r * 0.38, -r * 0.3, r * 0.26, "#ffffff");
+    circle(r * 0.46, -r * 0.3, r * 0.11, INK, false);
     context.restore();
   }
 
@@ -211,7 +296,7 @@ export function mountFly(root: HTMLElement, goHome: () => void): () => void {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     clock += dt;
-    const event = step(flight, dt, Math.random, width / unit());
+    const event = step(flight, dt, Math.random, edge(), ceiling());
     if (event === "pass") {
       play("hedge_pass");
       showScore();
