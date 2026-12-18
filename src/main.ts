@@ -5,6 +5,7 @@ import { mountJigsaw } from "./jigsaw/play";
 import { mountPaint, mountPaintList } from "./paint/view";
 import { mountWords } from "./words/view";
 import { mountToss } from "./toss/view";
+import { bestScore, mountFly } from "./fly/view";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -60,6 +61,17 @@ function showHome() {
         Bin It
         <small>Level ${load("toss", { level: 0 }).level + 1}</small>
       </a>
+      <a class="tile" href="#fly">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle cx="30" cy="34" r="20" fill="#ffd23f" />
+          <ellipse cx="22" cy="36" rx="11" ry="6" fill="#f2a91f" />
+          <circle cx="38" cy="28" r="6" fill="#fff" />
+          <circle cx="40" cy="28" r="3" fill="#1f2a44" />
+          <path d="M48 32l12 4-12 5z" fill="#f57f20" />
+        </svg>
+        Hop Along
+        <small>Best: ${bestScore()}</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -90,6 +102,8 @@ function route() {
     unmount = mountPictureList(app, goHome);
   } else if (hash.indexOf("#jigsaw/") === 0) {
     unmount = mountJigsaw(app, hash.slice(8), goToPictures, goHome);
+  } else if (hash === "#fly") {
+    unmount = mountFly(app, goHome);
   } else if (hash === "#toss") {
     unmount = mountToss(app, goHome);
   } else if (hash === "#words") {

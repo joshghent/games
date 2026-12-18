@@ -41,3 +41,15 @@
   prompt: scrunched paper ball landing softly on a carpet floor, light soft pat, close, short, no reverb
   negative_prompt: low quality, distorted, noise, voice, music, loud
   seconds: 1
+- id: flap
+  prompt: small bird wings giving one quick soft flap, light feathery flutter, close, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, music, chirp
+  seconds: 1
+- id: hedge_pass
+  prompt: soft cheerful single bright pling, gentle xylophone note, clean, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, harsh, loud
+  seconds: 1
+- id: bump
+  prompt: soft gentle boing bump into a leafy bush, light rustle, playful, short, no reverb
+  negative_prompt: low quality, distorted, noise, voice, harsh, loud, crash
+  seconds: 1

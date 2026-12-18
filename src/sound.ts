@@ -12,7 +12,10 @@ export type Sound =
   | "paper_scrunch"
   | "paper_throw"
   | "bin_in"
-  | "paper_miss";
+  | "paper_miss"
+  | "flap"
+  | "hedge_pass"
+  | "bump";
 
 const FILES = [
   "card_place",
@@ -29,6 +32,9 @@ const FILES = [
   "paper_throw",
   "bin_in",
   "paper_miss",
+  "flap",
+  "hedge_pass",
+  "bump",
 ];
 const VARIANTS: Partial<Record<Sound, string[]>> = {
   card_place: ["card_place", "card_place-2", "card_place-3"],
@@ -47,15 +53,16 @@ export const setSoundOn = (on: boolean) => save("sound", on);
 function loadFile(audio: AudioContext, name: string) {
   fetch(`sfx/${name}.m4a`)
     .then((response) => response.arrayBuffer())
-    .then((data) =>
-      audio.decodeAudioData(
+    .then((data) => {
+      const decoding = audio.decodeAudioData(
         data,
         (buffer) => {
           buffers[name] = buffer;
         },
         () => console.error(`could not decode sound ${name}`),
-      ),
-    );
+      ) as Promise<AudioBuffer> | undefined;
+      if (decoding) decoding.catch(() => {});
+    });
 }
 
 export function wakeSound() {
