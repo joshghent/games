@@ -21,8 +21,17 @@ export interface Area {
   bottom: number;
 }
 
-export const COUNTS = [12, 24, 48, 96];
-const GRIDS: Record<number, [number, number]> = { 12: [4, 3], 24: [6, 4], 48: [8, 6], 96: [12, 8] };
+export const COUNTS = [12, 24, 48, 96, 150, 216, 300];
+export const PHONE_COUNTS = 4;
+const GRIDS: Record<number, [number, number]> = {
+  12: [4, 3],
+  24: [6, 4],
+  48: [8, 6],
+  96: [12, 8],
+  150: [15, 10],
+  216: [18, 12],
+  300: [20, 15],
+};
 const SNAP_DISTANCE = 0.35;
 
 export function random(seed: number) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fits, isEdge, newPuzzle, sidesOf, trayPieces } from "../src/jigsaw/puzzle";
+import { COUNTS, fits, isEdge, newPuzzle, sidesOf, trayPieces } from "../src/jigsaw/puzzle";
 
 describe("puzzle", () => {
   it("uses a wider grid for landscape pictures", () => {
@@ -38,5 +38,14 @@ describe("puzzle", () => {
     expect(trayPieces(puzzle, true)).toHaveLength(16);
     expect(trayPieces(puzzle, true).every((i) => isEdge(puzzle, i))).toBe(true);
     expect(trayPieces(puzzle, false)).toHaveLength(24);
+  });
+});
+
+describe("puzzle sizes", () => {
+  it("makes the number of pieces asked for at every size", () => {
+    for (const count of COUNTS) {
+      expect(newPuzzle(count, true, 1).pieces).toHaveLength(count);
+      expect(newPuzzle(count, false, 1).pieces).toHaveLength(count);
+    }
   });
 });

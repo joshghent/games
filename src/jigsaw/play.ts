@@ -1,5 +1,6 @@
 import {
   COUNTS,
+  PHONE_COUNTS,
   fits,
   homeOf,
   isDone,
@@ -39,6 +40,10 @@ interface Press {
 type Point = [number, number];
 
 const PAD = 0.3;
+const MOST_ZOOM = 3;
+const MOST_DETAIL = 2;
+const ZOOM_STEP = 1.5;
+const ZOOM_BUTTONS_FROM = 100;
 const PIECES_KEY = "jigsawPieces";
 const PIECE_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 22h13a7 7 0 1 1 14 0h13v13a7 7 0 1 1 0 14v5H10z"/></svg>`;
 
@@ -105,7 +110,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
 
   function chooseSize(image: HTMLImageElement) {
     const landscape = image.width >= image.height;
-    const counts = isPhone() ? COUNTS.slice(0, 3) : COUNTS;
+    const counts = isPhone() ? COUNTS.slice(0, PHONE_COUNTS) : COUNTS;
     const seed = Date.now();
     let count = load(PIECES_KEY, 24);
     if (counts.indexOf(count) < 0) count = counts[counts.length - 1];
@@ -192,6 +197,13 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     let edgesOnly = false;
     let peek = false;
     let moved = false;
+    let zoom = 1;
+    let pan = { x: 0, y: 0 };
+    let detail = 1;
+    let sharpenTimer = 0;
+    let pinch: { distance: number; zoom: number; board: { x: number; y: number } } | null = null;
+    let panning: { x: number; y: number; pan: { x: number; y: number } } | null = null;
+    const zoomable = state.pieces.length > ZOOM_BUTTONS_FROM;
     const crop = cropFor(image, state.cols / state.rows);
     if (!state.tray) {
       state.tray = state.pieces.map((_, i) => i).filter((i) => !state.pieces[i].placed);
@@ -205,10 +217,11 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
             <button data-action="edges">Edges</button>
             <button data-action="peek">Picture</button>
             <button data-action="restart">Start again</button>
+            ${zoomable ? `<button data-action="zoom-out" aria-label="Zoom out">−</button><button data-action="zoom-in" aria-label="Zoom in">+</button>` : ""}
           </span>
         </div>
         <div class="table">
-          <div class="frame"><div class="guide"></div></div>
+          <div class="board"><div class="frame"><div class="guide"></div></div></div>
         </div>
         <div class="tray"><div class="strip"></div><p class="tray-note" hidden></p></div>
         <div class="win bottom" hidden>
@@ -223,6 +236,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     const wrapper = root.querySelector(".jigsaw") as HTMLElement;
     const table = root.querySelector(".table") as HTMLElement;
     const frame = root.querySelector(".frame") as HTMLElement;
+    const board = root.querySelector(".board") as HTMLElement;
     const tray = root.querySelector(".tray") as HTMLElement;
     const strip = root.querySelector(".strip") as HTMLElement;
     const trayNote = root.querySelector(".tray-note") as HTMLElement;
@@ -262,7 +276,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     function drawPiece(index: number) {
       const { size } = layout;
       const canvas = canvases[index];
-      const scale = pixelRatio();
+      const scale = pixelRatio() * detail;
       const box = boardBox();
       canvas.width = box * scale;
       canvas.height = box * scale;
@@ -290,7 +304,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     }
 
     function scaledPicture() {
-      const scale = pixelRatio();
+      const scale = pixelRatio() * detail;
       const canvas = document.createElement("canvas");
       canvas.width = state.cols * layout.size * scale;
       canvas.height = state.rows * layout.size * scale;
@@ -319,7 +333,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
       const { size, left, top } = layout;
       const piece = state.pieces[index];
       const canvas = canvases[index];
-      if (canvas.parentNode !== table) table.appendChild(canvas);
+      if (canvas.parentNode !== board) board.appendChild(canvas);
       canvas.classList.remove("in-tray", "dragging");
       canvas.hidden = false;
       setBox(canvas, boardBox());
@@ -383,6 +397,47 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
       state.pieces.forEach((_, index) => drawPiece(index));
       clampLoose();
       still(render);
+      showView();
+    }
+
+    function showView() {
+      const width = table.clientWidth;
+      const height = table.clientHeight;
+      pan.x = Math.max(width - width * zoom, Math.min(0, pan.x));
+      pan.y = Math.max(height - height * zoom, Math.min(0, pan.y));
+      board.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
+      clearTimeout(sharpenTimer);
+      sharpenTimer = window.setTimeout(sharpen, 250);
+    }
+
+    function sharpen() {
+      const wanted = Math.min(MOST_DETAIL, Math.ceil(zoom * 2) / 2);
+      if (wanted === detail) return;
+      detail = wanted;
+      picture = scaledPicture();
+      state.pieces.forEach((_, index) => drawPiece(index));
+    }
+
+    function zoomAround(next: number, x: number, y: number) {
+      const rect = table.getBoundingClientRect();
+      const point = { x: (x - rect.left - pan.x) / zoom, y: (y - rect.top - pan.y) / zoom };
+      zoom = Math.max(1, Math.min(MOST_ZOOM, next));
+      pan.x = x - rect.left - point.x * zoom;
+      pan.y = y - rect.top - point.y * zoom;
+      showView();
+    }
+
+    function zoomByButton(factor: number) {
+      const rect = table.getBoundingClientRect();
+      zoomAround(zoom * factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function onBoard(x: number, y: number) {
+      const rect = table.getBoundingClientRect();
+      return {
+        u: ((x - rect.left - pan.x) / zoom - layout.left) / layout.size,
+        v: ((y - rect.top - pan.y) / zoom - layout.top) / layout.size,
+      };
     }
 
     function persist() {
@@ -400,9 +455,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     }
 
     function hitTable(x: number, y: number) {
-      const rect = table.getBoundingClientRect();
-      const u = (x - rect.left - layout.left) / layout.size;
-      const v = (y - rect.top - layout.top) / layout.size;
+      const { u, v } = onBoard(x, y);
       for (let i = order.length - 1; i >= 0; i--) {
         const piece = state.pieces[order[i]];
         if (piece.placed || inTray(order[i])) continue;
@@ -421,7 +474,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
 
     function startDrag(current: Press, x: number, y: number) {
       const canvas = canvases[current.index];
-      const box = boardBox();
+      const box = boardBox() * zoom;
       if (current.fromTray) {
         current.dx = box / 2;
         current.dy = box * 0.8;
@@ -451,12 +504,21 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
         return;
       }
       const index = hitTable(x, y);
-      if (index < 0) return;
+      if (index < 0) {
+        if (zoom > 1 && table.contains(element)) panning = { x, y, pan: { ...pan } };
+        return;
+      }
       press = { index, x, y, fromTray: false, dragging: false, dx: 0, dy: 0 };
       startDrag(press, x, y);
     }
 
     function pressMove(x: number, y: number, decideNow: boolean) {
+      if (panning) {
+        pan.x = panning.pan.x + x - panning.x;
+        pan.y = panning.pan.y + y - panning.y;
+        showView();
+        return true;
+      }
       if (!press) return false;
       if (!press.dragging) {
         const across = Math.abs(x - press.x);
@@ -475,6 +537,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     function pressEnd(x: number, y: number) {
       const current = press;
       press = null;
+      panning = null;
       if (!current || !current.dragging) return;
       const index = current.index;
       const piece = state.pieces[index];
@@ -486,10 +549,10 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
         persist();
         return;
       }
-      const rect = table.getBoundingClientRect();
-      const { size, table: area } = layout;
-      const u = (x - current.dx - rect.left - layout.left) / size + PAD;
-      const v = (y - current.dy - rect.top - layout.top) / size + PAD;
+      const { table: area } = layout;
+      const corner = onBoard(x - current.dx, y - current.dy);
+      const u = corner.u + PAD;
+      const v = corner.v + PAD;
       piece.x = Math.max(area.left, Math.min(area.right - 1, u));
       piece.y = Math.max(area.top, Math.min(area.bottom - 1, v));
       still(render);
@@ -509,6 +572,22 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     wrapper.addEventListener(
       "touchstart",
       (event) => {
+        if (event.touches.length === 2 && table.contains(event.target as Node)) {
+          event.preventDefault();
+          const [a, b] = [event.touches[0], event.touches[1]];
+          if (press && press.dragging) pressEnd(press.x, press.y);
+          press = null;
+          panning = null;
+          const rect = table.getBoundingClientRect();
+          const mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+          pinch = {
+            distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+            zoom,
+            board: { x: (mid.x - rect.left - pan.x) / zoom, y: (mid.y - rect.top - pan.y) / zoom },
+          };
+          return;
+        }
+        if (pinch) return;
         const touch = event.changedTouches[0];
         moved = false;
         pressStart(event.target, touch.clientX, touch.clientY);
@@ -519,6 +598,18 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     wrapper.addEventListener(
       "touchmove",
       (event) => {
+        if (pinch && event.touches.length === 2) {
+          event.preventDefault();
+          const [a, b] = [event.touches[0], event.touches[1]];
+          const rect = table.getBoundingClientRect();
+          const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          zoom = Math.max(1, Math.min(MOST_ZOOM, (pinch.zoom * distance) / pinch.distance));
+          pan.x = (a.clientX + b.clientX) / 2 - rect.left - pinch.board.x * zoom;
+          pan.y = (a.clientY + b.clientY) / 2 - rect.top - pinch.board.y * zoom;
+          showView();
+          return;
+        }
+        if (pinch) return;
         const touch = event.changedTouches[0];
         const first = !moved;
         moved = true;
@@ -527,6 +618,10 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
       { passive: false },
     );
     const touchEnd = (event: TouchEvent) => {
+      if (pinch) {
+        if (event.touches.length === 0) pinch = null;
+        return;
+      }
       const touch = event.changedTouches[0];
       pressEnd(touch.clientX, touch.clientY);
     };
@@ -537,6 +632,14 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
       event.preventDefault();
       pressStart(event.target, event.clientX, event.clientY);
     });
+    table.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        zoomAround(zoom * Math.pow(1.002, -event.deltaY), event.clientX, event.clientY);
+      },
+      { passive: false },
+    );
     const mouseMove = (event: MouseEvent) => pressMove(event.clientX, event.clientY, false);
     const mouseUp = (event: MouseEvent) => pressEnd(event.clientX, event.clientY);
     window.addEventListener("mousemove", mouseMove);
@@ -545,6 +648,8 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
     root.querySelector(".bar")!.addEventListener("click", (event) => {
       const action = (event.target as HTMLElement).dataset.action;
       if (action === "back") goBack();
+      if (action === "zoom-in") zoomByButton(ZOOM_STEP);
+      if (action === "zoom-out") zoomByButton(1 / ZOOM_STEP);
       if (action === "edges") {
         edgesOnly = !edgesOnly;
         strip.scrollLeft = 0;
@@ -580,6 +685,7 @@ export function mountJigsaw(root: HTMLElement, id: string, goBack: () => void, g
 
     function stop() {
       clearTimeout(confirmTimer);
+      clearTimeout(sharpenTimer);
       window.removeEventListener("resize", relayout);
       window.removeEventListener("mousemove", mouseMove);
       window.removeEventListener("mouseup", mouseUp);
