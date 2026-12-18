@@ -12,12 +12,15 @@ import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 const app = document.getElementById("app")!;
 let unmount = () => {};
 
+const inSafariTab = (navigator as unknown as { standalone?: boolean }).standalone === false;
+
 const soundLabel = () => (isSoundOn() ? "🔊 Sound on" : "🔇 Sound off");
 
 function showHome() {
   app.innerHTML = `
     <main class="home">
       <h1>Games</h1>
+      ${inSafariTab ? `<p class="install-tip">To keep your games, add this to your home screen: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.</p>` : ""}
       <a class="tile" href="#solitaire">
         <span class="tile-icon">♠&#xFE0E;<span class="red">♥&#xFE0E;</span></span>
         Solitaire

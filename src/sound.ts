@@ -44,8 +44,14 @@ const AudioContextClass: typeof AudioContext =
   window.AudioContext ||
   (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
 
+const VOLUME = 0.7;
+const PITCH_WOBBLE = 0.08;
+const REPEAT_GAP_MS = 70;
+
 let context: AudioContext | null = null;
+let output: GainNode | null = null;
 const buffers: Record<string, AudioBuffer> = {};
+const lastPlayed: Partial<Record<Sound, number>> = {};
 
 export const isSoundOn = () => load("sound", true);
 export const setSoundOn = (on: boolean) => save("sound", on);
@@ -70,6 +76,9 @@ export function wakeSound() {
     const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
     if (session) session.type = "playback";
     context = new AudioContextClass();
+    output = context.createGain();
+    output.gain.value = VOLUME;
+    output.connect(context.destination);
     for (const name of FILES) loadFile(context, name);
   }
   if (context.state !== "running") context.resume();
@@ -80,13 +89,16 @@ export function wakeSound() {
 }
 
 export function play(sound: Sound, pitch = 1) {
-  if (!context || !isSoundOn()) return;
+  if (!context || !output || !isSoundOn()) return;
+  const now = Date.now();
+  if (now - (lastPlayed[sound] ?? 0) < REPEAT_GAP_MS) return;
+  lastPlayed[sound] = now;
   const names = VARIANTS[sound] ?? [sound];
   const buffer = buffers[names[Math.floor(Math.random() * names.length)]];
   if (!buffer) return;
   const source = context.createBufferSource();
   source.buffer = buffer;
-  source.playbackRate.value = pitch;
-  source.connect(context.destination);
+  source.playbackRate.value = pitch * (1 + (Math.random() - 0.5) * PITCH_WOBBLE);
+  source.connect(output);
   source.start(0);
 }
