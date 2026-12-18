@@ -563,3 +563,78 @@ svg.tile-icon {
     display: none;
   }
 }
+
+.picture.square {
+  width: 136px;
+  height: 136px;
+  background: #fff;
+}
+
+.picture.square canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.paint {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.easel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.art {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  touch-action: manipulation;
+}
+
+.palette {
+  flex: none;
+  padding: 8px 4px 12px;
+  background: var(--bar);
+  text-align: center;
+}
+
+.swatch {
+  width: 64px;
+  height: 64px;
+  margin: 4px;
+  border: 3px solid rgba(0, 0, 0, 0.35);
+  border-radius: 32px;
+  color: var(--navy);
+  font-size: 26px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.swatch.dark {
+  color: #fff;
+}
+
+.swatch.on {
+  border: 5px solid #fff;
+  box-shadow: 0 0 0 3px var(--navy);
+  transform: scale(1.12);
+}
+
+.swatch.finished {
+  opacity: 0.45;
+}
+
+@media (max-width: 400px) {
+  .swatch {
+    width: 52px;
+    height: 52px;
+    margin: 3px;
+    font-size: 22px;
+  }
+}

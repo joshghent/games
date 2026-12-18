@@ -21,3 +21,7 @@
   prompt: short bright cheerful video game level up chime, quick rising sparkle of bell notes, clean, no reverb
   negative_prompt: low quality, distorted, noise, harsh, voice, drums
   seconds: 1
+- id: paint_fill
+  prompt: soft wet paintbrush dab of paint on paper, gentle quick swish, close, short, no reverb
+  negative_prompt: low quality, distorted, noise, harsh, voice, music
+  seconds: 1

@@ -7,7 +7,8 @@ export type Sound =
   | "deal"
   | "win"
   | "piece_pickup"
-  | "piece_snap";
+  | "piece_snap"
+  | "paint_fill";
 
 const FILES = [
   "card_place",
@@ -19,6 +20,7 @@ const FILES = [
   "win",
   "piece_pickup",
   "piece_snap",
+  "paint_fill",
 ];
 const VARIANTS: Partial<Record<Sound, string[]>> = {
   card_place: ["card_place", "card_place-2", "card_place-3"],
