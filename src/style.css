@@ -370,7 +370,7 @@ svg.tile-icon {
   overflow: hidden;
 }
 
-.board {
+.table .board {
   position: absolute;
   top: 0;
   right: 0;
