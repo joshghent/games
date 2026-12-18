@@ -50,6 +50,8 @@ function loadFile(audio: AudioContext, name: string) {
 
 export function wakeSound() {
   if (!context) {
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
     context = new AudioContextClass();
     for (const name of FILES) loadFile(context, name);
   }
