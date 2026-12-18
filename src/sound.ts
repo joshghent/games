@@ -1,15 +1,24 @@
 import { load, save } from "./storage";
 
-export type Sound = "card_place" | "card_flip" | "card_foundation" | "deal" | "win";
+export type Sound =
+  | "card_place"
+  | "card_flip"
+  | "foundation_up"
+  | "deal"
+  | "win"
+  | "piece_pickup"
+  | "piece_snap";
 
 const FILES = [
   "card_place",
   "card_place-2",
   "card_place-3",
   "card_flip",
-  "card_foundation",
+  "foundation_up",
   "deal",
   "win",
+  "piece_pickup",
+  "piece_snap",
 ];
 const VARIANTS: Partial<Record<Sound, string[]>> = {
   card_place: ["card_place", "card_place-2", "card_place-3"],
@@ -47,13 +56,14 @@ export function wakeSound() {
   if (context.state === "suspended") context.resume();
 }
 
-export function play(sound: Sound) {
+export function play(sound: Sound, pitch = 1) {
   if (!context || !isSoundOn()) return;
   const names = VARIANTS[sound] ?? [sound];
   const buffer = buffers[names[Math.floor(Math.random() * names.length)]];
   if (!buffer) return;
   const source = context.createBufferSource();
   source.buffer = buffer;
+  source.playbackRate.value = pitch;
   source.connect(context.destination);
   source.start(0);
 }

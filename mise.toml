@@ -16,6 +16,10 @@ run = [
 description = "Copy the chosen take of each sound (tools/sfx_choices.csv, default take 1) into public/sfx"
 run = "uv run tools/install_sfx.py"
 
+[tasks.pictures]
+description = "Download the jigsaw pictures listed in tools/pictures.csv into public/pictures"
+run = "uv run tools/install_pictures.py"
+
 [tasks.deploy]
 description = "Build and deploy the site to games.joshghent.com"
 run = ["pnpm build", "pnpm wrangler deploy"]

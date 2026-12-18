@@ -80,7 +80,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     <div class="bar">
       <button data-action="home">‹ Home</button>
       <span>
-        <button data-action="undo">Undo</button>
+        <button class="top-undo" data-action="undo">Undo</button>
         <button data-action="new">New game</button>
       </span>
     </div>
@@ -91,6 +91,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
         .map(() => `<div class="slot" data-slot="column">K</div>`)
         .join("")}
     </div>
+    <div class="footer"><button data-action="undo">Undo</button></div>
     <div class="win" hidden>
       <h2>Well done!</h2>
       <button class="big-button" data-action="again">Play again</button>
@@ -206,12 +207,20 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     return null;
   }
 
+  function foundationPitch(before: Game, after: Game) {
+    const grown = after.foundations.find(
+      (pile, suit) => pile.length > before.foundations[suit].length,
+    );
+    return grown ? Math.pow(2, (grown.length - 1) / 12) : 1;
+  }
+
   function commit(next: Game, sound: Sound) {
     const revealed = faceDownCount(next) < faceDownCount(state.game);
     state.history.push(JSON.stringify(state.game));
     if (state.history.length > HISTORY_LIMIT) state.history.shift();
+    const pitch = foundationPitch(state.game, next);
     state.game = next;
-    play(sound);
+    play(sound, pitch);
     if (revealed) setTimeout(() => play("card_flip"), 150);
     render();
     persist();
@@ -220,8 +229,9 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
 
   function finish() {
     finishing = window.setInterval(() => {
-      state.game = finishStep(state.game);
-      play("card_foundation");
+      const next = finishStep(state.game);
+      play("foundation_up", foundationPitch(state.game, next));
+      state.game = next;
       render();
       if (!isWon(state.game)) return;
       clearInterval(finishing);
@@ -240,7 +250,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   function apply(source: Source, target: Target) {
     const next = move(state.game, source, target);
     if (!next) return false;
-    commit(next, target.kind === "foundation" ? "card_foundation" : "card_place");
+    commit(next, target.kind === "foundation" ? "foundation_up" : "card_place");
     return true;
   }
 
@@ -385,7 +395,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     }, 30);
   }
 
-  root.querySelector(".bar")!.addEventListener("click", (event) => {
+  const controlClick = (event: Event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "home") goHome();
     if (action === "undo" && !finishing) {
@@ -408,7 +418,9 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
         newButton.textContent = "New game";
       }, 3000);
     }
-  });
+  };
+  root.querySelector(".bar")!.addEventListener("click", controlClick);
+  root.querySelector(".footer")!.addEventListener("click", controlClick);
   const panelClick = (event: Event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "again") startNewGame();

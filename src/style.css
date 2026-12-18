@@ -1,8 +1,10 @@
 :root {
-  --felt: #1e5c3a;
-  --bar: #143f28;
+  --felt: #13803a;
+  --bar: #0d5c28;
+  --navy: #14233f;
+  --back: #18aee6;
   --red: #c8102e;
-  --ink: #111;
+  --ink: var(--navy);
 }
 
 [hidden] {
@@ -160,16 +162,17 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed rgba(255, 255, 255, 0.4);
-  color: rgba(255, 255, 255, 0.4);
+  border: 3px solid rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.28);
   font-size: calc(var(--w) * 0.55);
 }
 
 .card {
-  border: 1px solid #777;
+  border: 2px solid var(--navy);
   background: #fff;
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: var(--navy);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
   transition:
     left 0.18s ease-out,
     top 0.18s ease-out;
@@ -186,10 +189,10 @@ a {
   left: 4px;
   display: flex;
   justify-content: space-between;
-  font-size: calc(var(--w) * 0.4);
-  font-weight: 700;
+  font-size: calc(var(--w) * 0.44);
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.06em;
 }
 
 .index i {
@@ -201,7 +204,7 @@ a {
   right: 0;
   bottom: 8%;
   left: 0;
-  font-size: calc(var(--w) * 0.62);
+  font-size: calc(var(--w) * 0.7);
   line-height: 1;
   text-align: center;
 }
@@ -211,15 +214,9 @@ a {
 }
 
 .card.down {
-  border: 3px solid #fff;
-  background: #2b5797
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.12),
-      rgba(255, 255, 255, 0.12) 4px,
-      transparent 4px,
-      transparent 8px
-    );
+  border: 2px solid var(--navy);
+  background: var(--back);
+  box-shadow: inset 0 0 0 3px #fff;
 }
 
 .card.down > * {
@@ -270,4 +267,194 @@ a {
 .win h2 {
   margin: 0 0 24px;
   font-size: 48px;
+}
+
+.win p {
+  max-width: 22em;
+  margin: 0 16px 16px;
+  font-size: 22px;
+  text-align: center;
+}
+
+svg.tile-icon {
+  margin: 0 auto;
+}
+
+.pictures,
+.choose {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 8px 32px;
+  text-align: center;
+}
+
+.pictures h2,
+.choose h2 {
+  margin: 24px 0 8px;
+  font-size: 30px;
+}
+
+.picture {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  width: 44%;
+  max-width: 200px;
+  height: 140px;
+  margin: 6px;
+  border: 4px solid #fff;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  vertical-align: top;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.picture .tick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--felt);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+}
+
+.picture.add {
+  box-sizing: border-box;
+  padding-top: 48px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.picture.add input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.preview {
+  display: block;
+  max-width: 90%;
+  max-height: 40vh;
+  margin: 16px auto 0;
+  border: 4px solid #fff;
+  border-radius: 12px;
+}
+
+.choose .big-button {
+  min-width: 120px;
+  font-size: 30px;
+}
+
+.table {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.guide {
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  background-position: center;
+  background-size: cover;
+}
+
+.piece {
+  position: absolute;
+  transition:
+    left 0.2s ease-out,
+    top 0.2s ease-out;
+}
+
+.piece.lifted {
+  -webkit-filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+}
+
+.table.still .piece,
+.piece.no-anim {
+  transition: none;
+}
+
+.win.bottom {
+  top: auto;
+  padding: 16px;
+}
+
+.win.bottom h2 {
+  margin-bottom: 8px;
+}
+
+.bar span {
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .bar button {
+    max-width: 80px;
+    margin: 0 2px;
+    padding: 4px 8px;
+    font-size: 16px;
+    line-height: 1.1;
+    white-space: normal;
+    vertical-align: middle;
+  }
+}
+
+.table.done .guide {
+  opacity: 1;
+  transition: opacity 0.6s;
+}
+
+.table.done .frame {
+  z-index: 500;
+}
+
+.footer {
+  display: none;
+  padding: 8px 0 12px;
+  text-align: center;
+}
+
+.footer button {
+  min-width: 160px;
+  min-height: 64px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .footer {
+    display: block;
+  }
+
+  .top-undo {
+    display: none;
+  }
 }

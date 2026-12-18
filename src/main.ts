@@ -1,5 +1,7 @@
 import "./style.css";
 import { mountSolitaire } from "./solitaire/view";
+import { mountPictureList } from "./jigsaw/list";
+import { mountJigsaw } from "./jigsaw/play";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -17,6 +19,13 @@ function showHome() {
         Solitaire
         <small>Games won: ${load("solitaireWins", 0)}</small>
       </a>
+      <a class="tile" href="#jigsaw">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path d="M10 22h13a7 7 0 1 1 14 0h13v13a7 7 0 1 1 0 14v5H10z" fill="#e0902b" />
+        </svg>
+        Jigsaw
+        <small>Puzzles finished: ${load("jigsawCount", 0)}</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -27,13 +36,23 @@ function showHome() {
   });
 }
 
+const goHome = () => {
+  location.hash = "";
+};
+const goToPictures = () => {
+  location.hash = "#jigsaw";
+};
+
 function route() {
   unmount();
   unmount = () => {};
-  if (location.hash === "#solitaire") {
-    unmount = mountSolitaire(app, () => {
-      location.hash = "";
-    });
+  const hash = location.hash;
+  if (hash === "#solitaire") {
+    unmount = mountSolitaire(app, goHome);
+  } else if (hash === "#jigsaw") {
+    unmount = mountPictureList(app, goHome);
+  } else if (hash.indexOf("#jigsaw/") === 0) {
+    unmount = mountJigsaw(app, hash.slice(8), goToPictures, goHome);
   } else {
     showHome();
   }
