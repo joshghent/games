@@ -1291,6 +1291,132 @@ svg.tile-icon {
   }
 }
 
+.photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #101c14;
+}
+
+.photo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dial {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  min-height: 290px;
+  margin: 0 auto;
+  padding: 10px 16px 12px;
+  font-size: 20px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.dial p,
+.dial h2 {
+  margin: 4px 0;
+}
+
+.dial h2 {
+  font-size: 30px;
+}
+
+.year-row {
+  display: flex;
+  align-items: center;
+}
+
+.year {
+  width: 150px;
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+.dial input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: transparent;
+}
+
+.dial input::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.dial input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -16px;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  background: #ffd84d;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: -4px;
+  font-size: 17px;
+}
+
+.dial .stamp {
+  display: block;
+  margin: 4px 0 8px;
+  padding: 2px 16px;
+  border-width: 5px;
+  background: #fff;
+  color: var(--red);
+  font-size: 40px;
+  line-height: 1.1;
+  -webkit-animation: stamp 0.25s ease-in;
+  animation: stamp 0.25s ease-in;
+}
+
+.dial .points {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.dial .credit {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+@media (max-height: 520px) {
+  .years {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .years .bar {
+    grid-column: 1 / 3;
+  }
+
+  .dial {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 .wordy .choice {
   padding-right: 34px;
   padding-left: 14px;

@@ -13,6 +13,8 @@ import { bestRun, mountQuiz } from "./quiz/view";
 import { mountWorld } from "./quiz/world";
 import { VOCABULARY } from "./vocab/quiz";
 import { mountLesson, mountVocab, wordsLearned } from "./vocab/view";
+import { PHOTOS } from "./years/game";
+import { bestYears, mountYears } from "./years/view";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -22,6 +24,18 @@ let unmount = () => {};
 const inSafariTab = (navigator as unknown as { standalone?: boolean }).standalone === false;
 
 const soundLabel = () => (isSoundOn() ? "🔊 Sound on" : "🔇 Sound off");
+
+const yearsTile = () => `<a class="tile" href="#years">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path d="M22 12h20l4 8H18z" fill="#6b7785" />
+          <rect x="6" y="18" width="52" height="36" rx="6" fill="#14233f" />
+          <circle cx="32" cy="36" r="13" fill="#fff" />
+          <circle cx="32" cy="36" r="9" fill="#3a7bd5" />
+          <circle cx="50" cy="25" r="3" fill="#ffd23f" />
+        </svg>
+        What Year?
+        <small>Best: ${bestYears().toLocaleString("en-GB")} points</small>
+      </a>`;
 
 function showHome() {
   app.innerHTML = `
@@ -92,6 +106,7 @@ function showHome() {
         Which Came First?
         <small>Best: ${bestRun("first")} in a row</small>
       </a>
+      ${PHOTOS.length ? yearsTile() : ""}
       <a class="tile" href="#flags">
         <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
           <rect x="10" y="6" width="5" height="54" rx="2.5" fill="#6b7785" />
@@ -175,6 +190,8 @@ function route() {
     unmount = mountLesson(app, goToVocab);
   } else if (hash === "#vocab/quiz") {
     unmount = mountQuiz(app, VOCABULARY, "Back", goToVocab);
+  } else if (hash === "#years" && PHOTOS.length) {
+    unmount = mountYears(app, goHome);
   } else if (hash === "#flags") {
     unmount = mountQuiz(app, FLAG, "Home", goHome);
   } else if (topic) {
