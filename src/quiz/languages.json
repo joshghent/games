@@ -1,0 +1,569 @@
+{
+  "english": [
+    "All human beings are born free and equal in dignity and rights. They are endowed with reason and conscience and should act towards one another in a spirit of brotherhood.",
+    "Everyone has the right to life, liberty and the security of person.",
+    "Everyone has the right to rest and leisure, including reasonable limitation of working hours and periodic holidays with pay."
+  ],
+  "languages": [
+    {
+      "name": "French",
+      "group": "romance",
+      "tier": 0,
+      "samples": [
+        "Tous les êtres humains naissent libres et égaux en dignité et en droits. Ils sont doués de raison et de conscience et doivent agir les uns envers les autres dans un esprit de fraternité.",
+        "Tout individu a droit à la vie, à la liberté et à la sûreté de sa personne.",
+        "Toute personne a droit au repos et aux loisirs et notamment à une limitation raisonnable de la durée du travail et à des congés payés périodiques."
+      ]
+    },
+    {
+      "name": "Spanish",
+      "group": "romance",
+      "tier": 0,
+      "samples": [
+        "Todos los seres humanos nacen libres e iguales en dignidad y derechos y, dotados como están de razón y conciencia, deben comportarse fraternalmente los unos con los otros.",
+        "Todo individuo tiene derecho a la vida, a la libertad y a la seguridad de su persona.",
+        "Toda persona tiene derecho al descanso, al disfrute del tiempo libre, a una limitación razonable de la duración del trabajo y a vacaciones periódicas pagadas."
+      ]
+    },
+    {
+      "name": "Portuguese",
+      "group": "romance",
+      "tier": 0,
+      "samples": [
+        "Todos os seres humanos nascem livres e iguais em dignidade e em direitos. Dotados de razão e de consciência, devem agir uns para com os outros em espírito de fraternidade.",
+        "Todo o indivíduo tem direito à vida, à liberdade e à segurança pessoal.",
+        "Toda a pessoa tem direito ao repouso e aos lazeres, especialmente, a uma limitação razoável da duração do trabalho e as férias periódicas pagas."
+      ]
+    },
+    {
+      "name": "Italian",
+      "group": "romance",
+      "tier": 0,
+      "samples": [
+        "Tutti gli esseri umani nascono liberi ed eguali in dignità e diritti. Essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza.",
+        "Ogni individuo ha diritto alla vita, alla libertà ed alla sicurezza della propria persona.",
+        "Ogni individuo ha diritto al riposo ed allo svago, comprendendo in ciò una ragionevole limitazione delle ore di lavoro e ferie periodiche retribuite."
+      ]
+    },
+    {
+      "name": "Romanian",
+      "group": "romance",
+      "tier": 1,
+      "samples": [
+        "Toate ființele umane se nasc libere și egale în demnitate și în drepturi. Ele sunt înzestrate cu rațiune și conștiință și trebuie să se comporte unele față de altele în spiritul fraternității.",
+        "Orice ființă umană are dreptul la viață, la libertate și la securitatea persoanei sale.",
+        "Orice persoană are dreptul la odihnă și recreație, inclusiv la o limitare rezonabilă a zilei de muncă și la concedii periodice plătite."
+      ]
+    },
+    {
+      "name": "Catalan",
+      "group": "romance",
+      "tier": 1,
+      "samples": [
+        "Tots els éssers humans neixen lliures i iguals en dignitat i en drets. Són dotats de raó i de consciència, i han de comportar-se fraternalment els uns amb els altres.",
+        "Tota persona té dret a la vida, a la llibertat i a la seva seguretat.",
+        "Tota persona té dret al descans i al lleure i, particularment, a una limitació raonable de la jornada de treball i a vacances periòdiques pagades."
+      ]
+    },
+    {
+      "name": "Latin",
+      "group": "romance",
+      "tier": 1,
+      "samples": [
+        "Omnes homines dignitate et iure liberi et pares nascuntur, rationis et conscientiae participes sunt, quibus inter se concordiae studio est agendum.",
+        "Suae quisque ipsius vitae, libertatis, incolumitatis potestatem habet.",
+        "Sui quisque corporis et animi relaxationis ius habet, aliquot horis profestis ennumeratis et diebus feriatis, mercede persoluta."
+      ]
+    },
+    {
+      "name": "German",
+      "group": "germanic",
+      "tier": 0,
+      "samples": [
+        "Alle Menschen sind frei und gleich an Würde und Rechten geboren. Sie sind mit Vernunft und Gewissen begabt und sollen einander im Geist der Brüderlichkeit begegnen.",
+        "Jeder hat das Recht auf Leben, Freiheit und Sicherheit der Person.",
+        "Jeder hat das Recht auf Erholung und Freizeit und insbesondere auf eine vernünftige Begrenzung der Arbeitszeit und regelmäßigen bezahlten Urlaub."
+      ]
+    },
+    {
+      "name": "Dutch",
+      "group": "germanic",
+      "tier": 0,
+      "samples": [
+        "Alle mensen worden vrij en gelijk in waardigheid en rechten geboren. Zij zijn begiftigd met verstand en geweten, en behoren zich jegens elkander in een geest van broederschap te gedragen.",
+        "Een ieder heeft het recht op leven, vrijheid en onschendbaarheid van zijn persoon.",
+        "Een ieder heeft recht op rust en op eigen vrije tijd, met inbegrip van een redelijke beperking van de arbeidstijd, en op periodieke vakanties met behoud van loon."
+      ]
+    },
+    {
+      "name": "Swedish",
+      "group": "germanic",
+      "tier": 0,
+      "samples": [
+        "Alla människor äro födda fria och lika i värde och rättigheter. De äro utrustade med förnuft och samvete och böra handla gentemot varandra i en anda av broderskap.",
+        "Envar har rätt till liv, frihet och personlig säkerhet.",
+        "Envar har rätt till vila och fritid, innefattande rimlig begränsning av arbetstiden och regelbunden semester med bibehållen lön."
+      ]
+    },
+    {
+      "name": "Danish",
+      "group": "germanic",
+      "tier": 1,
+      "samples": [
+        "Alle mennesker er født frie og lige i værdighed og rettigheder. De er udstyret med fornuft og samvittighed, og de bør handle mod hverandre i en broderskabets ånd.",
+        "Enhver har ret til liv, frihed og personlig sikkerhed.",
+        "Enhver har ret til hvile og fritid, herunder en rimelig begrænsning af arbejdstiden, og til periodisk ferie med løn."
+      ]
+    },
+    {
+      "name": "Icelandic",
+      "group": "germanic",
+      "tier": 1,
+      "samples": [
+        "Hver maður er borinn frjáls og jafn öðrum að virðingu og réttindum. Menn eru gæddir vitsmunum og samvizku, og ber þeim að breyta bróðurlega hverjum við annan.",
+        "Allir menn eiga rétt til lífs, frelsis og mannhelgi.",
+        "Hverjum manni ber réttur til hvíldar og tómstunda, og telst þar til hæfileg takmörkun vinnutíma og reglubundið orlof að óskertum launum."
+      ]
+    },
+    {
+      "name": "Afrikaans",
+      "group": "germanic",
+      "tier": 1,
+      "samples": [
+        "Alle menslike wesens word vry, met gelyke waardigheid en regte, gebore. Hulle het rede en gewete en behoort in die gees van broederskap teenoor mekaar op te tree.",
+        "Elkeen het die reg tot lewe, vryheid en sekuriteit van persoon.",
+        "Elkeen het die reg tot rus en vrye tyd, insluitend redelike beperkings op werksure en periodieke betaalde verlof."
+      ]
+    },
+    {
+      "name": "Polish",
+      "group": "eastern",
+      "tier": 0,
+      "samples": [
+        "Wszyscy ludzie rodzą się wolni i równi pod względem swej godności i swych praw. Są oni obdarzeni rozumem i sumieniem i powinni postępować wobec innych w duchu braterstwa.",
+        "Każdy człowiek ma prawo do życia, wolności i bezpieczeństwa swej osoby.",
+        "Każdy człowiek ma prawo do urlopu i wypoczynku, włączając w to rozsądne ograniczenie godzin pracy i okresowe płatne urlopy."
+      ]
+    },
+    {
+      "name": "Czech",
+      "group": "eastern",
+      "tier": 1,
+      "samples": [
+        "Všichni lidé rodí se svobodní a sobě rovní co do důstojnosti a práv. Jsou nadáni rozumem a svědomím a mají spolu jednat v duchu bratrství.",
+        "Každý má právo na život, svobodu a osobní bezpečnost.",
+        "Každý má právo na odpočinek a na zotavení, zejména také na rozumné vymezení pracovních hodin a na pravidelnou placenou dovolenou."
+      ]
+    },
+    {
+      "name": "Croatian",
+      "group": "eastern",
+      "tier": 1,
+      "samples": [
+        "Sva ljudska bića rađaju se slobodna i jednaka u dostojanstvu i pravima. Ona su obdarena razumom i sviješću i treba da jedno prema drugome postupaju u duhu bratstva.",
+        "Svatko ima pravo na život, slobodu i osobnu sigurnost.",
+        "Svatko ima pravo na odmor i dokolicu, uključujući razumno ograničenje radnih sati i periodične plaćene dopuste."
+      ]
+    },
+    {
+      "name": "Hungarian",
+      "group": "eastern",
+      "tier": 1,
+      "samples": [
+        "Minden. emberi lény szabadon születik és egyenlő méltósága és joga van. Az emberek, ésszel és lelkiismerettel bírván, egymással szemben testvéri szellemben kell hogy viseltessenek.",
+        "Minden személynek joga van az élethez, a szabadsághoz és a személyi biztonsághoz.",
+        "Minden személynek joga van a pihenésre és szabadidőre, beleértve a munkaidő ésszerű korlátozását és az időszakos fizetett szabadságot."
+      ]
+    },
+    {
+      "name": "Finnish",
+      "group": "northern",
+      "tier": 1,
+      "samples": [
+        "Kaikki ihmiset syntyvät vapaina ja tasavertaisina arvoltaan ja oikeuksiltaan. Heille on annettu järki ja omatunto, ja heidän on toimittava toisiaan kohtaan veljeyden hengessä.",
+        "Kullakin yksilöllä on oikeus elämään, vapauteen ja henkilökohtaiseen turvallisuuteen.",
+        "Jokaisella on oikeus lepoon ja vapaa-aikaan, työajan järkevään rajoittamiseen sekä määräaikaisiin palkallisiin lomiin."
+      ]
+    },
+    {
+      "name": "Estonian",
+      "group": "northern",
+      "tier": 2,
+      "samples": [
+        "Kõik inimesed sünnivad vabadena ja võrdsetena oma väärikuselt ja õigustelt. Neile on antud mõistus ja südametunnistus ja nende suhtumist üksteisesse peab kandma vendluse vaim.",
+        "Igal inimesel on õigus elule, vabadusele ja isikupuutumatusele.",
+        "Igal inimesel on õigus puhkeajale ja vaba aja veetmisele, kaasa arvatud tööpäeva mõistlik lühendamine ja tasutav perioodiline puhkus."
+      ]
+    },
+    {
+      "name": "Latvian",
+      "group": "northern",
+      "tier": 2,
+      "samples": [
+        "Visi cilvēki piedzimst brīvi un vienlīdzīgi savā pašcieņā un tiesībās. Viņi ir apveltīti ar saprātu un sirdsapziņu, un viņiem jāizturas citam pret citu brālības garā.",
+        "Ikvienam ir tiesības uz dzīvību, brīvību un personas neaizskaramību.",
+        "Ikvienam ir tiesības uz atpūtu un brīvo laiku, ieskaitot saprātīgu darbadienas ierobežojumu un apmaksātu periodisku atvaļinājumu."
+      ]
+    },
+    {
+      "name": "Lithuanian",
+      "group": "northern",
+      "tier": 2,
+      "samples": [
+        "Visi žmonės gimsta laisvi ir lygūs savo orumu ir teisėmis. Jiems suteiktas protas ir sąžinė ir jie turi elgtis vienas kito atžvilgiu kaip broliai.",
+        "Kiekvienas žmogus turi teisę į gyvybę, laisvę ir asmens neliečiamybę.",
+        "Kiekvienas žmogus turi teisę į poilsį ir laisvalaikį ir ypač teisę į pagrįstą darbo laiko apribojimą ir periodines apmokamas atostogas."
+      ]
+    },
+    {
+      "name": "Welsh",
+      "group": "northern",
+      "tier": 0,
+      "samples": [
+        "Genir pawb yn rhydd ac yn gydradd â’i gilydd mewn urddas a hawliau. Fe’u cynysgaeddir â rheswm a chydwybod, a dylai pawb ymddwyn y naill at y llall mewn ysbryd cymodlon.",
+        "Y mae gan bawb hawl i fywyd, rhyddid a diogelwch.",
+        "Y mae gan bawb hawl i orffwys a hamdden gan gynnwys cyfyngiad rhesymol ar oriau gwaith, ac i wyliau cyfnodol gyda thâl."
+      ]
+    },
+    {
+      "name": "Irish",
+      "group": "northern",
+      "tier": 1,
+      "samples": [
+        "Saoláitear na daoine uile saor agus comhionann ina ndínit agus ina gcearta. Tá bauidh an réasúin agus an choinsiasa acu agus dlíd iad féin d'iompar de mheon bhrthreachais i leith a chéile.",
+        "Tá ag gach uile dhuine, an ceart chun marthana, chun saoirse agus chun slándála a phearsan.",
+        "Tá ag gach uile dhuine an ceart chun sosa agus scíthe, agus go háirithe chun teora réasúnach lena uaireannta oibre agus chun saoirse le páigh d'fháil ó thráth go chéile."
+      ]
+    },
+    {
+      "name": "Basque",
+      "group": "northern",
+      "tier": 2,
+      "samples": [
+        "Gizon-emakume guztiak aske jaiotzen dira, duintasun eta eskubide berberak dituztela; eta ezaguera eta kontzientzia dutenez gero, elkarren artean senide legez jokatu beharra dute.",
+        "Norbanako guztiek dute bizitzeko, aske izateko eta segurtasunerako eskubidea.",
+        "Pertsona orori dagozkio atsedenerako eskubidea, aisiarakoa, lanaldiaren iraupen mugatua izatekoa eta aldian-aldian ordaindutako oporrak izatekoa."
+      ]
+    },
+    {
+      "name": "Greek",
+      "group": "alphabets",
+      "tier": 0,
+      "samples": [
+        "Όλοι οι άνθρωποι γεννιούνται ελεύθεροι και ίσοι στην αξιοπρέπεια και τα δικαιώματα. Είναι προικισμένοι με λογική και συνείδηση, και οφείλουν να συμπεριφέρονται μεταξύ τους με πνεύμα αδελφοσύνης.",
+        "Κάθε άτομο έχει δικαίωμα στη ζωή, την ελευθερία και την προσωπική του ασφάλεια.",
+        "Καθένας έχει το δικαίωμα στην ανάπαυση, σε ελεύθερο χρόνο, και ιδιαίτερα, σε λογικό περιορισμό του χρόνου εργασίας και σε περιοδικές άδειες με πλήρεις αποδοχές."
+      ]
+    },
+    {
+      "name": "Armenian",
+      "group": "alphabets",
+      "tier": 1,
+      "samples": [
+        "Բոլոր մարդիկ ծնվում են ազատ ու հավասար իրենց արժանապատվությամբ ու իրավունքներով։ Նրանք ունեն բանականություն ու խիղճ և միմյանց պետք է եղբայրաբար վերաբերվեն։",
+        "Յուրաքանչյուր ոք ունի ապրելու, ազատության ու անձի անձեռնմխելիության իրավունք։",
+        "Յուրաքանչյուր ոք ունի հանգստի ու ժամանցի, այդ թվում՝ աշխատանքային ժամերի չափավոր սահմանափակման և պարբերական վճարովի արձակուրդների իրավունք։"
+      ]
+    },
+    {
+      "name": "Georgian",
+      "group": "alphabets",
+      "tier": 1,
+      "samples": [
+        "ყოველი ადამიანი იბადება თავისუფალი და თანასწორი თავისი ღირსებითა და უფლებებით. მათ მინიჭებული აქვთ გონება და სინდისი და ერთმანეთის მიმართ უნდა ექცეოდნენ ძმობის სულისკვეთებით.",
+        "ყოველ ადამიანს აქვს სიცოცხლის, თავისუფლებისა და პირადი ხელშეუხებლობის უფლება.",
+        "ყოველ ადამიანს აქვს დასვენებისა და თავისუფალი დროის გამოყენების უფლება სამუშაო საათების გონივრული შეზღუდვისა და ანაზღაურებადი პერიოდული შვებულების უფლების ჩათვლით."
+      ]
+    },
+    {
+      "name": "Hebrew",
+      "group": "alphabets",
+      "tier": 0,
+      "samples": [
+        "כל בני אדם נולדו בני חורין ושווים בערכם ובזכויותיהם. כולם חוננו בתבונה ובמצפון, לפיכך חובה עליהם לנהוג איש ברעהו ברוח של אחוה.",
+        "כל אדם יש לו הזכות לחיים, לחרות ולבטחון אישי.",
+        "כל אדם זכאי למנוחה ולפנאי, ובכלל זה הגבלת שעות העבודה במידה המתקבלת על הדעת וחופשה בשכר לעיתים מזומנות."
+      ]
+    },
+    {
+      "name": "Amharic",
+      "group": "alphabets",
+      "tier": 1,
+      "samples": [
+        "የሰው፡ልጅ፡ሁሉ፡ሲወለድ፡ነጻና፡በክብርና፡በመብትም፡እኩልነት፡ያለው፡ነው።፡የተፈጥሮ፡ማስተዋልና፡ሕሊና፡ስላለው፡አንዱ፡ሌላውን፡በወንድማማችነት፡መንፈስ፡መመልከት፡ይገባዋል።",
+        "እያንዳንዱ፡ሰው፡የመኖር፣፡በነጻነትና፡በሰላም፡የመኖሩ፡መጠበቅ፡መብት፡አለው።",
+        "እያንዳንዱ፡ሰው፡የዕረፍትና፡የመዝናናት፡እንዲሁም፡በአግባብ፡የተወሰኑ፡የሥራ፡ሰዓቶች፡እንዲኖሩትና፡በየጊዜው፡የዕረፍት፡ጊዜያትን፡ከደመወዝ፡ጋር፡የማግኘት፡መብት፡አለው።"
+      ]
+    },
+    {
+      "name": "Russian",
+      "group": "cyrillic",
+      "tier": 0,
+      "samples": [
+        "Все люди рождаются свободными и равными в своем достоинстве и правах. Они наделены разумом и совестью и должны поступать в отношении друг друга в духе братства.",
+        "Каждый человек имеет право на жизнь, на свободу и на личную неприкосновенность.",
+        "Каждый человек имеет право на отдых и досуг, включая право на разумное ограничение рабочего дня и на оплачиваемый периодический отпуск."
+      ]
+    },
+    {
+      "name": "Ukrainian",
+      "group": "cyrillic",
+      "tier": 1,
+      "samples": [
+        "Всі люди народжуються вільними і рівними у своїй гідності та правах. Вони наділені розумом і совістю і повинні діяти у відношенні один до одного в дусі братерства.",
+        "Кожна людина має право на життя, на свободу і на особисту недоторканність.",
+        "Кожна людина має право на відпочинок і дозвілля, включаючи право на розумне обмеження робочого дня та на оплачувану періодичну відпустку."
+      ]
+    },
+    {
+      "name": "Bulgarian",
+      "group": "cyrillic",
+      "tier": 1,
+      "samples": [
+        "Всички хора се раждат свободни и равни по достойнство и права. Те са надарени с разум и съвест и следва да се отнасят помежду си в дух на братство.",
+        "Всеки има право на живот, свобода и лична сигурност.",
+        "Всеки човек има право на почивка и отдих, включително на разумно ограничаване на работното време и на периодичен платен отпуск."
+      ]
+    },
+    {
+      "name": "Mongolian",
+      "group": "cyrillic",
+      "tier": 2,
+      "samples": [
+        "Хүн бүр төрж мэндлэхэд эрх чөлөөтэй, адилхан нэр төртэй, ижил эрхтэй байдаг. Оюун ухаан, нандин чанар заяасан хүн гэгч өөр хоорондоо ахан дүүгийн үзэл санаагаар харьцах учиртай.",
+        "Хүн бүр амьд явах, эрх чөлөөтэй байх, халдашгүй дархан байх эрхтэй.",
+        "Хүн бүр ажлын цагийг зохистойгоор хязгаарлахыг шаардах, цалинтай тогтмол амралт эдлэх эрхийг оролцуулан амрах, зав чөлөөтэй байх эрхтэй."
+      ]
+    },
+    {
+      "name": "Arabic",
+      "group": "arabic",
+      "tier": 0,
+      "samples": [
+        "يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق. وقد وهبوا عقلاً وضميرًا وعليهم أن يعامل بعضهم بعضًا بروح الإخاء.",
+        "لكل فرد الحق في الحياة والحرية وسلامة شخصه.",
+        "لكل شخص الحق في الراحة، أو في أوقات الفراغ، ولا سيما في تحديد معقول لساعات العمل وفي عطلات دورية بأجر."
+      ]
+    },
+    {
+      "name": "Persian",
+      "group": "arabic",
+      "tier": 1,
+      "samples": [
+        "تمام افراد بشر آزاد بدنیا میایند و از لحاظ حیثیت و حقوق با هم برابرند. همه دارای عقل و وجدان میباشند و باید نسبت بیکدیگر با روح برادری رفتار کنند.",
+        "هر کس حق زندگی، آزادی و امنیت شخصی دارد.",
+        "هر کس حق استراحت و فراغت و تفریح دارد و بخصوص بمحدودیت معقول ساعات کار و مرخصی‌های ادواری با اخذ حقوق ذیحق میباشد."
+      ]
+    },
+    {
+      "name": "Urdu",
+      "group": "arabic",
+      "tier": 1,
+      "samples": [
+        "تمام انسان آزاد اور حقوق و عزت کے اعتبار سے برابر پیدا ہوئے ہیں۔ انہیں ضمیر اور عقل ودیعت ہوئی ہے۔ اس لئے انہیں ایک دوسرے کے ساتھ بھائی چارے کا سلوک کرنا چاہیئے۔",
+        "ہر شخص کو اپنی جان، آزادی اور ذاتی تحفّظ کا حق ہے۔",
+        "ہر شخص کو آرام اور فرصت کا حق ہے جس میں کام کے گھنٹوں کی حدبندی اور تنخواہ کے علاوہ مقرّرہ وقفوں کے ساتھ تعطیلات بھی شامل ہیں۔"
+      ]
+    },
+    {
+      "name": "Hindi",
+      "group": "indian",
+      "tier": 0,
+      "samples": [
+        "सभी मनुष्यों को गौरव और अधिकारों के मामले में जन्मजात स्वतन्त्रता और समानता प्राप्त है । उन्हें बुद्धि और अन्तरात्मा की देन प्राप्त है और परस्पर उन्हें भाईचारे के भाव से बर्ताव करना चाहिए ।",
+        "प्रत्येक व्यक्ति को जीवन, स्वाधीनता और वैयक्तिक सुरक्षा का अधिकार है ।",
+        "प्रत्येक व्यक्ति को विश्राम और अवकाश का अधिकार है । इसके अन्तर्गत काम के घंटों की उचित हदबन्दी और समय-समय पर मज़दूरी सहित छुट्टियां सम्मिलित है ।"
+      ]
+    },
+    {
+      "name": "Bengali",
+      "group": "indian",
+      "tier": 1,
+      "samples": [
+        "সমস্ত মানুষ স্বাধীনভাবে সমান মর্যাদা এবং অধিকার নিয়ে জন্মগ্রহণ করে। তাঁদের বিবেক এবং বুদ্ধি আছে; সুতরাং সকলেরই একে অপরের প্রতি ভ্রাতৃত্বসুলভ মনোভাব নিয়ে আচরণ করা উচিত।",
+        "জীবন, স্বাধীনতা এবং দৈহিক নিরাপত্তায় প্রত্যেকের অধিকার আছে।",
+        "প্রত্যেকের‌ই বিশ্রাম ও অবসরের অধিকার রয়েছে; নিয়মিত সময়ের ব্যবধানে বেতনসহ ছুটি এবং পেশাগত কাজের যুক্তিসঙ্গত সীমা‌ও এ অধিকারের অন্তর্ভূক্ত।"
+      ]
+    },
+    {
+      "name": "Tamil",
+      "group": "indian",
+      "tier": 1,
+      "samples": [
+        "மனிதப் பிறிவியினர் சகலரும் சுதந்திரமாகவே பிறக்கின்றனர்; அவர்கள் மதிப்பிலும், உரிமைகளிலும் சமமானவர்கள், அவர்கள் நியாயத்தையும் மனச்சாட்சியையும் இயற்பண்பாகப் பெற்றவர்கள். அவர்கள் ஒருவருடனொருவர் சகோதர உணர்வுப் பாங்கில் நடந்துகொள்ளல் வேண்டும்.",
+        "வாழ்வதற்கும், சுதந்திரத்திற்கும் பாதுகாப்பிற்கும் சகலரும் உரிமையுடையோராவர்.",
+        "இளைப்பாறுகைக்கும், ஓய்விற்கும் ஒவ்வொருவரும் உரிமையுடையர். இதனுள் வேலை நேர வரையறை, ஊதியத்துடனான முறைப்பட்ட விடுமுறைகள் அடங்கும்."
+      ]
+    },
+    {
+      "name": "Punjabi",
+      "group": "indian",
+      "tier": 1,
+      "samples": [
+        "ਸਾਰਾ ਮਨੁੱਖੀ ਪਰਿਵਾਰ ਆਪਣੀ ਮਹਿਮਾ, ਸ਼ਾਨ ਅਤੇ ਹੱਕਾਂ ਦੇ ਪੱਖੋਂ ਜਨਮ ਤੋਂ ਹੀ ਆਜ਼ਾਦ ਹੈ ਅਤੇ ਸੁਤੇ ਸਿੱਧ ਸਾਰੇ ਲੋਕ ਬਰਾਬਰ ਹਨ । ਉਨ੍ਹਾਂ ਸਭਨਾ ਨੂੰ ਤਰਕ ਅਤੇ ਜ਼ਮੀਰ ਦੀ ਸੌਗਾਤ ਮਿਲੀ ਹੋਈ ਹੈ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਭਰਾਤਰੀਭਾਵ ਦੀ ਭਾਵਨਾ ਰਖਦਿਆਂ ਆਪਸ ਵਿਚ ਵਿਚਰਣਾ ਚਾਹੀਦਾ ਹੈ ।",
+        "ਹਰੇਕ ਮਨੁੱਖ ਨੂੰ ਜਿ਼ੰਦਗੀ ਜੀਊਣ, ਆਜ਼ਾਦੀ ਅਤੇ ਸੁਰੱਖਿਆ ਦਾ ਹੱਕ ਹੈ ।",
+        "ਹਰ ਇਕ ਵਿਅਕਤੀ ਨੂੰ ਆਰਾਮ ਤੇ ਵਿਹਲ ਮਾਨਣ ਦਾ ਹੱਕ ਹੈ । ਇਸ ਵਿਚ ਕੰਮ ਦੇ ਮੁਨਾਸਿਬ ਘੰਟਿਆਂ ਦੀ ਹੱਦ ਸ਼ਾਮਿਲ ਹੈ ਅਤੇ ਸਮੇਂ ਸਮੇਂ ਤਨਖਾਹ ਸਮੇਤ ਛੁਟੀਆਂ ਲੈਣ ਦਾ ਹੱਕ ਵੀ ਸ਼ਾਮਲ ਹੈ ।"
+      ]
+    },
+    {
+      "name": "Gujarati",
+      "group": "indian",
+      "tier": 2,
+      "samples": [
+        "પ્રતિષ્ઠા અને અધિકારોની દૃષ્ટિએ સર્વ માનવો જન્મથી સ્વતંત્ર અને સમાન હોય છે. તેમનામાં વિચારશક્તિ અને અંતઃકરણ હોય છે અને તેમણે પરસ્પર બંધુત્વની ભાવનાથી વર્તવું જોઇએ.",
+        "દરેક વ્યક્તિને જીવવાનો, સ્વતંત્રતાનો અને સ્વરક્ષણનો અધિકાર છે.",
+        "દરેક વ્યક્તિને કામના કલાકોની વ્યાજબી મર્યાદા અને પગાર સાથેની સામયિક રજાઓ સહિત આરામ અને કુરસદનો અધિકાર છે."
+      ]
+    },
+    {
+      "name": "Sinhala",
+      "group": "indian",
+      "tier": 2,
+      "samples": [
+        "සියලු මනුෂ්‍යයෝ නිදහස්ව උපත ලබා ඇත. ගරුත්වයෙන් හා අයිතිවාසිකම්වලින් සමාන වෙති. යුක්ති අයුක්ති පිළිබඳ හැඟීමෙන් හා හෘදය සාක්ෂියෙන් යුත් ඔවුන්, ඔවුනොවුන්ට සැළකිය යුත්තේ සහෝදරත්වය පිළිබඳ හැඟීමෙනි.",
+        "සෑම පුද්ගලයෙකුටම ජීවත්වීමටත් නිදහස්ව සිතීමටත් පෞද්ගලික ආරක්ෂාවටත් හිමිකම් ඇත්තේය.",
+        "වැඩ කරන පෑ ගණන් පිළිබඳ සීමාවක් ඇතිව කලින් කලට ලැබෙන වැටුප් සහිත නිවාඩු දිනයන් ද ඇතුලුව විවේක ගැනීමේ අයිතිය සෑම පුද්ගලයකුම සතු වේ."
+      ]
+    },
+    {
+      "name": "Chinese",
+      "group": "asian",
+      "tier": 0,
+      "samples": [
+        "人人生而自由,在尊严和权利上一律平等。他们赋有理性和良心,并应以兄弟关系的精神相对待。",
+        "人人有权享有生命、自由和人身安全。",
+        "人人有享有休息和闲暇的权利,包括工作时间有合理限制和定期给薪休假的权利。"
+      ]
+    },
+    {
+      "name": "Japanese",
+      "group": "asian",
+      "tier": 0,
+      "samples": [
+        "すべての人間は、生まれながらにして自由であり、かつ、尊厳と権利とについて平等である。人間は、理性と良心とを授けられており、互いに同胞の精神をもって行動しなければならない。",
+        "すべての人は、生命、自由及び身体の安全に対する権利を有する。",
+        "すべて人は、労働時間の合理的な制限及び定期的な有給休暇を含む休息及び余暇をもつ権利を有する。"
+      ]
+    },
+    {
+      "name": "Korean",
+      "group": "asian",
+      "tier": 0,
+      "samples": [
+        "모든 인간은 태어날 때부터 자유로우며 그 존엄과 권리에 있어 동등하다. 인간은 천부적으로 이성과 양심을 부여받았으며 서로 형제애의 정신으로 행동하여야 한다.",
+        "모든 사람은 생명과 신체의 자유와 안전에 대한 권리를 가진다.",
+        "모든 사람은 노동시간의 합리적 제한과 정기적인 유급휴가를 포함하여 휴식과 여가의 권리를 가진다."
+      ]
+    },
+    {
+      "name": "Thai",
+      "group": "asian",
+      "tier": 0,
+      "samples": [
+        "มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักด[เกียรติศักดิ์]และสิทธิ ต่างมีเหตุผลและมโนธรรม และควรปฏิบัติต่อกันด้วยเจตนารมณ์แห่งภราดรภาพ",
+        "คนทุกคนมีสิทธิในการดำรงชีวิต เสรีภาพ และความมั่นคงแห่งตัวตน",
+        "ทุกคนมีสิทธิในการพักผ่อนและเวลาว่าง รวมทั้งการจำกัดเวลาทำงานตามสมควร และวันหยุดงานเป็นครั้งคราวโดยได้รับสินจ้าง"
+      ]
+    },
+    {
+      "name": "Khmer",
+      "group": "asian",
+      "tier": 1,
+      "samples": [
+        "មនុស្សទាំងអស់ កើតមកមានសេរីភាព និងសមភាព ក្នុងផ្នែកសេចក្ដីថ្លៃថ្នូរនិងសិទ្ធិ។ មនុស្ស មានវិចារណញ្ញាណនិងសតិសម្បជញ្ញៈជាប់ពីកំណើត ហើយគប្បីប្រព្រឹត្ដចំពោះគ្នាទៅវិញទៅមកក្នុងស្មារតីភាតរភាពជាបងប្អូន។",
+        "បុគ្គលម្នាក់ៗ មានសិទ្ធិរស់រានមានជីវិត សេរីភាព និងសន្ដិសុខផ្ទាល់ខ្លួន។",
+        "មនុស្សគ្រប់រូប មានសិទ្ធិឈប់សម្រាក និងលំហែកំសាន្ដ រួមបញ្ចូលទាំងកម្រិតម៉ោងការងារ សមហេតុផល និងការឈប់សម្រាក ដោយបានប្រាក់បៀវត្សតាមពេលកំណត់ទៀងទាត់។"
+      ]
+    },
+    {
+      "name": "Burmese",
+      "group": "asian",
+      "tier": 1,
+      "samples": [
+        "လူတိုင်းသည် တူညီ လွတ်လပ်သော ဂုဏ်သိက္ခာဖြင့် လည်းကောင်း၊ တူညီလွတ်လပ်သော အခွင့်အရေးများဖြင့် လည်းကောင်း၊ မွေးဖွားလာသူများ ဖြစ်သည်။ ထိုသူတို့၌ ပိုင်းခြား ဝေဖန်တတ်သော ဉာဏ်နှင့် ကျင့်ဝတ် သိတတ်သော စိတ်တို့ရှိကြ၍ ထိုသူတို့သည် အချင်းချင်း မေတ္တာထား၍ ဆက်ဆံကျင့်သုံးသင့်၏။",
+        "လူတိုင်း၌ အသက်ရှင်ရန် လွတ်လပ်ခွင့်နှင့် လုံခြုံစိတ်ချခွင့် ရှိသည်။",
+        "လူတိုင်းတွင် သင့်မြတ်လျော်ကန်စွာ ကန့်သတ်ထားသည့် အလုပ်လုပ်ချိန် အပြင်၊ လစာနှင့်တကွ အခါကာလအားလျော်စွာ သတ်မှတ် ထားသည့် အလုပ် အားလပ်ရက်များပါဝင်သည့် အနားယူခွင့်နှင့် အားလပ်ခွင့် ခံစားပိုင်ခွင့် ရှိသည်။"
+      ]
+    },
+    {
+      "name": "Vietnamese",
+      "group": "latin",
+      "tier": 0,
+      "samples": [
+        "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền. Mọi con người đều được tạo hoá ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình bằng hữu.",
+        "Mọi người đều có quyền sống, tự do và an toàn cá nhân.",
+        "Mọi người đều có quyền nghỉ ngơi và giải trí, kể cả quyền được hạn chế hợp lý về số giờ làm việc và hưởng những ngày nghỉ định kỳ được trả lương."
+      ]
+    },
+    {
+      "name": "Indonesian",
+      "group": "latin",
+      "tier": 1,
+      "samples": [
+        "Semua orang dilahirkan merdeka dan mempunyai martabat dan hak-hak yang sama. Mereka dikaruniai akal dan hati nurani dan hendaknya bergaul satu sama lain dalam semangat persaudaraan.",
+        "Setiap orang berhak atas penghidupan, kebebasan dan keselamatan individu.",
+        "Setiap orang berhak atas istirahat dan liburan, termasuk pembatasan-pembatasan jam kerja yang layak dan hari libur berkala, dengan menerima upah."
+      ]
+    },
+    {
+      "name": "Tagalog",
+      "group": "latin",
+      "tier": 1,
+      "samples": [
+        "Ang lahat ng tao'y isinilang na malaya at pantay-pantay sa karangalan at mga karapatan. Sila'y pinagkalooban ng katwiran at budhi at dapat magpalagayan ang isa't isa sa diwa ng pagkakapatiran.",
+        "Ang bawat tao'y may karapatan sa buhay, kalayaan at kapanatagan ng sarili.",
+        "Ang bawat tao'y may karapatan sa pamamahinga at paglilibang, kasama ang mga makatwirang pagtatakda ng mga oras ng paggawa at may sahod sa mga pana-panahong pista opisyal."
+      ]
+    },
+    {
+      "name": "Turkish",
+      "group": "latin",
+      "tier": 0,
+      "samples": [
+        "Bütün insanlar hür, haysiyet ve haklar bakımından eşit doğarlar. Akıl ve vicdana sahiptirler ve birbirlerine karşı kardeşlik zihniyeti ile hareket etmelidirler.",
+        "Yaşamak, hürriyet ve kişi emniyeti her ferdin hakkıdır.",
+        "Her şahsın dinlenmeye, eğlenmeye, bilhassa çalışma müddetinin makul surette sınırlandırılmasına ve muayyen devrelerde ücretli tatillere hakkı vardır."
+      ]
+    },
+    {
+      "name": "Swahili",
+      "group": "latin",
+      "tier": 1,
+      "samples": [
+        "Watu wote wamezaliwa huru, hadhi na haki zao ni sawa. Wote wamejaliwa akili na dhamiri, hivyo yapasa watendeane kindugu.",
+        "Kila mtu ana haki ya kuishi, haki ya uhuru, na haki ya kulindwa nafsi yake.",
+        "Kila mtu ana haki ya kupumzika na kufanya kazi kwa kiasi cha saa zinazostahili. Pia ana haki ya kupata likizo, kwa vipindi, na kupokea mshahara kama vile angekuwa kazini."
+      ]
+    },
+    {
+      "name": "Somali",
+      "group": "latin",
+      "tier": 2,
+      "samples": [
+        "Aadanaha dhammaantiis wuxuu dhashaa isagoo xor ah kana siman xagga sharafta iyo xuquuqada Waxaa Alle (Ilaah) siiyay aqoon iyo wacyi, waana in qof la arkaa qofka kale ula dhaqmaa si walaaltinimo ah.",
+        "Qof kastaa wuxuu xaq u leeyahay nolol, xorriyo iyo nabad gelyo.",
+        "Qof kasta wuxuu xaq u leeyahay nasasho oo ay ku jirto waqti kooban oo macquul ah oo laga jaro saacadaha shaqada iyo xilliyo fasax oo uu mushaar u socdo."
+      ]
+    },
+    {
+      "name": "Zulu",
+      "group": "latin",
+      "tier": 2,
+      "samples": [
+        "Bonke abantu bazalwa bekhululekile belingana ngesithunzi nangamalungelo. Bahlanganiswe wumcabango nangunembeza futhi kufanele baphathane ngomoya wobunye.",
+        "Wonke umuntu unelungelo lempilo, lenkululeko nelokuphepha.",
+        "Wonke umuntu unelungelo lokuphumula nokungcebeleka, kuhlangene nemikhawuko yamahora okusebenza, namakhefu akhokhelwayo ezikhathini ezithize."
+      ]
+    },
+    {
+      "name": "Maltese",
+      "group": "latin",
+      "tier": 2,
+      "samples": [
+        "Il-bnedmin kollha jitwieldu ħielsa u ugwali fid-dinjità u d-drittijiet. Huma mogħnija bir-raġuni u bil-kuxjenza u għandhom iġibu ruħhom ma’ xulxin bi spirtu ta’ aħwa.",
+        "Kull bniedem għandu l-jedd għall-ħajja, għall-ħelsien u għas-sigurtà tal-persuna tiegħu.",
+        "Kulħadd għandu l-jedd għall-mistrieħ u għall-btajjel, kif ukoll għal limitazzjoni ta’ ħin raġjonevoli ta’ xogħol u għal vaganzi perjodiċi mħallsin."
+      ]
+    }
+  ]
+}
