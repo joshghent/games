@@ -1290,3 +1290,73 @@ svg.tile-icon {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.wordy .choice {
+  padding-right: 34px;
+  padding-left: 14px;
+  font-size: 19px;
+}
+
+.learned {
+  font-size: 20px;
+  text-align: center;
+}
+
+.my-word {
+  max-width: 480px;
+  margin: 0 auto 10px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.flash {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--navy);
+}
+
+.flash small {
+  color: #444;
+  font-size: 18px;
+}
+
+.flash h2 {
+  margin: 12px 0 4px;
+  font-size: 38px;
+  overflow-wrap: anywhere;
+}
+
+.flash i {
+  color: #444;
+  font-size: 20px;
+}
+
+.flash p {
+  margin: 20px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.flash .example {
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.turn {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.turn .big-button {
+  flex: 1;
+  max-width: 300px;
+}
