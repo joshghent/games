@@ -22,6 +22,8 @@ OUTPUT = Path("public/photos")
 LIST = Path("src/years/photos.json")
 API = "https://commons.wikimedia.org/w/api.php"
 BATCH = 40
+# Wikimedia asks downloaders to use its ready-made thumbnail sizes, not the originals.
+THUMB_WIDTH = 1280
 LONG_SIDE = 1000
 FREE = re.compile(r"^(Public domain|CC0|CC BY \d\.\d)$")
 
@@ -46,6 +48,7 @@ def look_up(files: list[str]) -> dict[str, dict]:
         "prop": "imageinfo",
         "iiprop": "url|extmetadata",
         "iiextmetadatafilter": "LicenseShortName",
+        "iiurlwidth": THUMB_WIDTH,
         "format": "json",
         "formatversion": 2,
     }
@@ -81,11 +84,11 @@ def main() -> None:
         name = photo_id(row)
         target = OUTPUT / f"{name}.jpg"
         if not target.exists():
-            image = Image.open(io.BytesIO(fetch(info["url"]))).convert("RGB")
+            image = Image.open(io.BytesIO(fetch(info["thumburl"]))).convert("RGB")
             image.thumbnail((LONG_SIDE, LONG_SIDE), Image.LANCZOS)
             image.save(target, "JPEG", quality=72, optimize=True)
             print(name, target.stat().st_size // 1024, "KB", flush=True)
-            time.sleep(0.5)
+            time.sleep(1)
         credit = row["credit"] + (f", {licence}" if licence.startswith("CC BY") else "")
         photos.append(
             {"id": name, "year": int(row["year"]), "title": row["title"], "credit": credit}
