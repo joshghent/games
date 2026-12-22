@@ -6,6 +6,11 @@ import { mountPaint, mountPaintList } from "./paint/view";
 import { mountWords } from "./words/view";
 import { mountToss } from "./toss/view";
 import { bestScore, mountFly } from "./fly/view";
+import { FIRST, FLAG, WORLD_TOPICS } from "./quiz/questions";
+import { TOP_TENS } from "./quiz/topten";
+import { mountTopTen } from "./quiz/toptenView";
+import { bestRun, mountQuiz } from "./quiz/view";
+import { mountWorld } from "./quiz/world";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -75,6 +80,34 @@ function showHome() {
         Hop Along
         <small>Best: ${bestScore()}</small>
       </a>
+      <a class="tile" href="#first">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle cx="32" cy="34" r="24" fill="#c8102e" />
+          <circle cx="32" cy="34" r="18" fill="#fff" />
+          <path d="M32 22v12l8 6" fill="none" stroke="#14233f" stroke-width="4" stroke-linecap="round" />
+          <rect x="27" y="3" width="10" height="7" rx="2" fill="#14233f" />
+        </svg>
+        Which Came First?
+        <small>Best: ${bestRun("first")} in a row</small>
+      </a>
+      <a class="tile" href="#flags">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <rect x="10" y="6" width="5" height="54" rx="2.5" fill="#6b7785" />
+          <path d="M15 10h41v10H15z" fill="#e5303a" />
+          <path d="M15 20h41v10H15z" fill="#ffd23f" />
+          <path d="M15 30h41v10H15z" fill="#3fae4a" />
+        </svg>
+        Guess the Flag
+        <small>Best: ${bestRun("flags")} in a row</small>
+      </a>
+      <a class="tile" href="#world">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle cx="32" cy="32" r="26" fill="#3a9bd5" />
+          <path d="M14 20c6-10 16-10 20-8 2 5-4 7-5 11s-6 3-7 7-7-2-8-10zM36 28c6-4 14-3 18 1 0 10-7 16-11 18-4-3-2-8-5-11s-4-5-2-8zM22 40c5 0 8 4 7 9l-4 6c-6-3-9-10-3-15z" fill="#3fae4a" />
+        </svg>
+        World Quiz
+        <small>Capitals, languages and more</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -91,6 +124,9 @@ const goHome = () => {
 const goToPictures = () => {
   location.hash = "#jigsaw";
 };
+const goToWorld = () => {
+  location.hash = "#world";
+};
 const goToPaintings = () => {
   location.hash = "#paint";
 };
@@ -99,6 +135,8 @@ function route() {
   unmount();
   unmount = () => {};
   const hash = location.hash;
+  const topic = WORLD_TOPICS.filter(({ id }) => hash === "#world/" + id)[0];
+  const topTen = TOP_TENS.filter(({ id }) => hash === "#topten/" + id)[0];
   if (hash === "#solitaire") {
     unmount = mountSolitaire(app, goHome);
   } else if (hash === "#jigsaw") {
@@ -115,6 +153,16 @@ function route() {
     unmount = mountPaintList(app, goHome);
   } else if (hash.indexOf("#paint/") === 0) {
     unmount = mountPaint(app, hash.slice(7), goToPaintings, goHome);
+  } else if (hash === "#first") {
+    unmount = mountQuiz(app, FIRST, "Home", goHome);
+  } else if (hash === "#flags") {
+    unmount = mountQuiz(app, FLAG, "Home", goHome);
+  } else if (topic) {
+    unmount = mountQuiz(app, topic, "Back", goToWorld);
+  } else if (topTen) {
+    unmount = mountTopTen(app, topTen, goToWorld);
+  } else if (hash === "#world") {
+    unmount = mountWorld(app, goHome);
   } else {
     showHome();
   }

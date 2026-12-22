@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Games",
   "short_name": "Games",
-  "description": "Solitaire and jigsaws with no ads. Works offline.",
+  "description": "Solitaire, jigsaws and quizzes with no ads. Works offline.",
   "lang": "en-GB",
   "start_url": "./",
   "scope": "./",

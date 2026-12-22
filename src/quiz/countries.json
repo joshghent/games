@@ -1,0 +1,2002 @@
+[
+  {
+    "id": "af",
+    "name": "Afghanistan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Kabul",
+    "people": 43844111,
+    "area": 652230,
+    "flag": false
+  },
+  {
+    "id": "al",
+    "name": "Albania",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Tirana",
+    "people": 2349580,
+    "area": 28748,
+    "flag": true
+  },
+  {
+    "id": "dz",
+    "name": "Algeria",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Algiers",
+    "people": 47435312,
+    "area": 2381741,
+    "flag": true
+  },
+  {
+    "id": "ad",
+    "name": "Andorra",
+    "region": "Europe",
+    "tier": 2,
+    "capital": "Andorra la Vella",
+    "people": 82904,
+    "area": 468,
+    "flag": true
+  },
+  {
+    "id": "ao",
+    "name": "Angola",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Luanda",
+    "people": 39040039,
+    "area": 1246700,
+    "flag": true
+  },
+  {
+    "id": "ag",
+    "name": "Antigua and Barbuda",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Saint John's",
+    "people": 94209,
+    "area": 442,
+    "flag": true
+  },
+  {
+    "id": "ar",
+    "name": "Argentina",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Buenos Aires",
+    "people": 45851378,
+    "area": 2780400,
+    "flag": true
+  },
+  {
+    "id": "am",
+    "name": "Armenia",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Yerevan",
+    "people": 3086700,
+    "area": 29743,
+    "flag": true
+  },
+  {
+    "id": "au",
+    "name": "Australia",
+    "region": "Oceania",
+    "tier": 0,
+    "capital": "Canberra",
+    "people": 27614411,
+    "area": 7692024,
+    "flag": true
+  },
+  {
+    "id": "at",
+    "name": "Austria",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Vienna",
+    "people": 9208163,
+    "area": 83871,
+    "flag": true
+  },
+  {
+    "id": "az",
+    "name": "Azerbaijan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Baku",
+    "people": 10246996,
+    "area": 86600,
+    "flag": true
+  },
+  {
+    "id": "bs",
+    "name": "Bahamas",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Nassau",
+    "people": 403033,
+    "area": 13943,
+    "flag": true
+  },
+  {
+    "id": "bh",
+    "name": "Bahrain",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Manama",
+    "people": 1600366,
+    "area": 765,
+    "flag": true
+  },
+  {
+    "id": "bd",
+    "name": "Bangladesh",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Dhaka",
+    "people": 175686899,
+    "area": 147570,
+    "flag": true
+  },
+  {
+    "id": "bb",
+    "name": "Barbados",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Bridgetown",
+    "people": 282623,
+    "area": 430,
+    "flag": true
+  },
+  {
+    "id": "by",
+    "name": "Belarus",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Minsk",
+    "people": 9085991,
+    "area": 207600,
+    "flag": true
+  },
+  {
+    "id": "be",
+    "name": "Belgium",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Brussels",
+    "people": 11941781,
+    "area": 30528,
+    "flag": true
+  },
+  {
+    "id": "bz",
+    "name": "Belize",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Belmopan",
+    "people": 422924,
+    "area": 22966,
+    "flag": true
+  },
+  {
+    "id": "bj",
+    "name": "Benin",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Porto-Novo",
+    "people": 14814460,
+    "area": 112622,
+    "flag": true
+  },
+  {
+    "id": "bt",
+    "name": "Bhutan",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Thimphu",
+    "people": 796682,
+    "area": 38394,
+    "flag": true
+  },
+  {
+    "id": "bo",
+    "name": "Bolivia",
+    "region": "Americas",
+    "tier": 1,
+    "capital": null,
+    "people": 12581843,
+    "area": 1098581,
+    "flag": true
+  },
+  {
+    "id": "ba",
+    "name": "Bosnia and Herzegovina",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Sarajevo",
+    "people": 3140095,
+    "area": 51209,
+    "flag": true
+  },
+  {
+    "id": "bw",
+    "name": "Botswana",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Gaborone",
+    "people": 2562122,
+    "area": 582000,
+    "flag": true
+  },
+  {
+    "id": "br",
+    "name": "Brazil",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Brasília",
+    "people": 212812405,
+    "area": 8515767,
+    "flag": true
+  },
+  {
+    "id": "bn",
+    "name": "Brunei",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Bandar Seri Begawan",
+    "people": 466330,
+    "area": 5765,
+    "flag": true
+  },
+  {
+    "id": "bg",
+    "name": "Bulgaria",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Sofia",
+    "people": 6433302,
+    "area": 110879,
+    "flag": true
+  },
+  {
+    "id": "bf",
+    "name": "Burkina Faso",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Ouagadougou",
+    "people": 24074580,
+    "area": 272967,
+    "flag": true
+  },
+  {
+    "id": "bi",
+    "name": "Burundi",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Gitega",
+    "people": 14390003,
+    "area": 27834,
+    "flag": true
+  },
+  {
+    "id": "kh",
+    "name": "Cambodia",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Phnom Penh",
+    "people": 17847982,
+    "area": 181035,
+    "flag": true
+  },
+  {
+    "id": "cm",
+    "name": "Cameroon",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Yaoundé",
+    "people": 29879337,
+    "area": 475442,
+    "flag": true
+  },
+  {
+    "id": "ca",
+    "name": "Canada",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Ottawa",
+    "people": 41651653,
+    "area": 9984670,
+    "flag": true
+  },
+  {
+    "id": "cv",
+    "name": "Cape Verde",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Praia",
+    "people": 527326,
+    "area": 4033,
+    "flag": true
+  },
+  {
+    "id": "cf",
+    "name": "Central African Republic",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Bangui",
+    "people": 5513282,
+    "area": 622984,
+    "flag": true
+  },
+  {
+    "id": "td",
+    "name": "Chad",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "N'Djamena",
+    "people": 21003705,
+    "area": 1284000,
+    "flag": true
+  },
+  {
+    "id": "cl",
+    "name": "Chile",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Santiago",
+    "people": 19859921,
+    "area": 756102,
+    "flag": true
+  },
+  {
+    "id": "cn",
+    "name": "China",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Beijing",
+    "people": 1406585000,
+    "area": 9706961,
+    "flag": true
+  },
+  {
+    "id": "co",
+    "name": "Colombia",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Bogotá",
+    "people": 53425635,
+    "area": 1141748,
+    "flag": true
+  },
+  {
+    "id": "km",
+    "name": "Comoros",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Moroni",
+    "people": 882847,
+    "area": 1862,
+    "flag": true
+  },
+  {
+    "id": "cr",
+    "name": "Costa Rica",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "San José",
+    "people": 5152950,
+    "area": 51100,
+    "flag": true
+  },
+  {
+    "id": "hr",
+    "name": "Croatia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Zagreb",
+    "people": 3876200,
+    "area": 56594,
+    "flag": true
+  },
+  {
+    "id": "cu",
+    "name": "Cuba",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Havana",
+    "people": 10937203,
+    "area": 109884,
+    "flag": true
+  },
+  {
+    "id": "cy",
+    "name": "Cyprus",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Nicosia",
+    "people": 1370754,
+    "area": 9251,
+    "flag": true
+  },
+  {
+    "id": "cz",
+    "name": "Czechia",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Prague",
+    "people": 10886878,
+    "area": 78865,
+    "flag": true
+  },
+  {
+    "id": "cd",
+    "name": "DR Congo",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Kinshasa",
+    "people": 112832473,
+    "area": 2344858,
+    "flag": true
+  },
+  {
+    "id": "dk",
+    "name": "Denmark",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Copenhagen",
+    "people": 6009169,
+    "area": 43094,
+    "flag": true
+  },
+  {
+    "id": "dj",
+    "name": "Djibouti",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Djibouti",
+    "people": 1184076,
+    "area": 23200,
+    "flag": true
+  },
+  {
+    "id": "dm",
+    "name": "Dominica",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Roseau",
+    "people": 65871,
+    "area": 751,
+    "flag": true
+  },
+  {
+    "id": "do",
+    "name": "Dominican Republic",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Santo Domingo",
+    "people": 11520487,
+    "area": 48671,
+    "flag": true
+  },
+  {
+    "id": "ec",
+    "name": "Ecuador",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Quito",
+    "people": 18289896,
+    "area": 276841,
+    "flag": true
+  },
+  {
+    "id": "eg",
+    "name": "Egypt",
+    "region": "Africa",
+    "tier": 0,
+    "capital": "Cairo",
+    "people": 118365995,
+    "area": 1002450,
+    "flag": true
+  },
+  {
+    "id": "sv",
+    "name": "El Salvador",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "San Salvador",
+    "people": 6365503,
+    "area": 21041,
+    "flag": true
+  },
+  {
+    "id": "gq",
+    "name": "Equatorial Guinea",
+    "region": "Africa",
+    "tier": 2,
+    "capital": null,
+    "people": 1938431,
+    "area": 28051,
+    "flag": true
+  },
+  {
+    "id": "er",
+    "name": "Eritrea",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Asmara",
+    "people": 3607003,
+    "area": 117600,
+    "flag": true
+  },
+  {
+    "id": "ee",
+    "name": "Estonia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Tallinn",
+    "people": 1366475,
+    "area": 45227,
+    "flag": true
+  },
+  {
+    "id": "sz",
+    "name": "Eswatini",
+    "region": "Africa",
+    "tier": 2,
+    "capital": null,
+    "people": 1256174,
+    "area": 17364,
+    "flag": true
+  },
+  {
+    "id": "et",
+    "name": "Ethiopia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Addis Ababa",
+    "people": 135472051,
+    "area": 1104300,
+    "flag": true
+  },
+  {
+    "id": "fj",
+    "name": "Fiji",
+    "region": "Oceania",
+    "tier": 1,
+    "capital": "Suva",
+    "people": 933154,
+    "area": 18272,
+    "flag": true
+  },
+  {
+    "id": "fi",
+    "name": "Finland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Helsinki",
+    "people": 5646436,
+    "area": 338424,
+    "flag": true
+  },
+  {
+    "id": "fr",
+    "name": "France",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Paris",
+    "people": 68720337,
+    "area": 551695,
+    "flag": true
+  },
+  {
+    "id": "ga",
+    "name": "Gabon",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Libreville",
+    "people": 2593130,
+    "area": 267668,
+    "flag": true
+  },
+  {
+    "id": "gm",
+    "name": "Gambia",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Banjul",
+    "people": 2822093,
+    "area": 10689,
+    "flag": true
+  },
+  {
+    "id": "ge",
+    "name": "Georgia",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Tbilisi",
+    "people": 3935766,
+    "area": 69700,
+    "flag": true
+  },
+  {
+    "id": "de",
+    "name": "Germany",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Berlin",
+    "people": 83491249,
+    "area": 357114,
+    "flag": true
+  },
+  {
+    "id": "gh",
+    "name": "Ghana",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Accra",
+    "people": 35064272,
+    "area": 238533,
+    "flag": true
+  },
+  {
+    "id": "gr",
+    "name": "Greece",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Athens",
+    "people": 10413962,
+    "area": 131990,
+    "flag": true
+  },
+  {
+    "id": "gd",
+    "name": "Grenada",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "St. George's",
+    "people": 117303,
+    "area": 344,
+    "flag": true
+  },
+  {
+    "id": "gt",
+    "name": "Guatemala",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Guatemala City",
+    "people": 18687881,
+    "area": 108889,
+    "flag": true
+  },
+  {
+    "id": "gn",
+    "name": "Guinea",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Conakry",
+    "people": 15099727,
+    "area": 245857,
+    "flag": true
+  },
+  {
+    "id": "gw",
+    "name": "Guinea-Bissau",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Bissau",
+    "people": 2249515,
+    "area": 36125,
+    "flag": true
+  },
+  {
+    "id": "gy",
+    "name": "Guyana",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Georgetown",
+    "people": 835986,
+    "area": 214969,
+    "flag": true
+  },
+  {
+    "id": "ht",
+    "name": "Haiti",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Port-au-Prince",
+    "people": 11906095,
+    "area": 27750,
+    "flag": true
+  },
+  {
+    "id": "hn",
+    "name": "Honduras",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Tegucigalpa",
+    "people": 11005850,
+    "area": 112492,
+    "flag": true
+  },
+  {
+    "id": "hu",
+    "name": "Hungary",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Budapest",
+    "people": 9514251,
+    "area": 93028,
+    "flag": true
+  },
+  {
+    "id": "is",
+    "name": "Iceland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Reykjavik",
+    "people": 392404,
+    "area": 103000,
+    "flag": true
+  },
+  {
+    "id": "in",
+    "name": "India",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "New Delhi",
+    "people": 1463865525,
+    "area": 3287590,
+    "flag": true
+  },
+  {
+    "id": "id",
+    "name": "Indonesia",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Jakarta",
+    "people": 285721236,
+    "area": 1904569,
+    "flag": true
+  },
+  {
+    "id": "ir",
+    "name": "Iran",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Tehran",
+    "people": 92417681,
+    "area": 1648195,
+    "flag": true
+  },
+  {
+    "id": "iq",
+    "name": "Iraq",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Baghdad",
+    "people": 47020774,
+    "area": 438317,
+    "flag": true
+  },
+  {
+    "id": "ie",
+    "name": "Ireland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Dublin",
+    "people": 5484367,
+    "area": 70273,
+    "flag": true
+  },
+  {
+    "id": "il",
+    "name": "Israel",
+    "region": "Asia",
+    "tier": 0,
+    "capital": null,
+    "people": 10122800,
+    "area": 20770,
+    "flag": true
+  },
+  {
+    "id": "it",
+    "name": "Italy",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Rome",
+    "people": 58915656,
+    "area": 301336,
+    "flag": true
+  },
+  {
+    "id": "ci",
+    "name": "Ivory Coast",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Yamoussoukro",
+    "people": 32711547,
+    "area": 322463,
+    "flag": true
+  },
+  {
+    "id": "jm",
+    "name": "Jamaica",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Kingston",
+    "people": 2837077,
+    "area": 10991,
+    "flag": true
+  },
+  {
+    "id": "jp",
+    "name": "Japan",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Tokyo",
+    "people": 123366734,
+    "area": 377930,
+    "flag": true
+  },
+  {
+    "id": "jo",
+    "name": "Jordan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Amman",
+    "people": 11520684,
+    "area": 89342,
+    "flag": true
+  },
+  {
+    "id": "kz",
+    "name": "Kazakhstan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Astana",
+    "people": 20843754,
+    "area": 2724900,
+    "flag": true
+  },
+  {
+    "id": "ke",
+    "name": "Kenya",
+    "region": "Africa",
+    "tier": 0,
+    "capital": "Nairobi",
+    "people": 57532493,
+    "area": 580367,
+    "flag": true
+  },
+  {
+    "id": "ki",
+    "name": "Kiribati",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "South Tarawa",
+    "people": 136488,
+    "area": 811,
+    "flag": true
+  },
+  {
+    "id": "xk",
+    "name": "Kosovo",
+    "region": "Europe",
+    "tier": 1,
+    "capital": null,
+    "people": null,
+    "area": 10908,
+    "flag": true
+  },
+  {
+    "id": "kw",
+    "name": "Kuwait",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Kuwait City",
+    "people": 4865298,
+    "area": 17818,
+    "flag": true
+  },
+  {
+    "id": "kg",
+    "name": "Kyrgyzstan",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Bishkek",
+    "people": 7343064,
+    "area": 199951,
+    "flag": true
+  },
+  {
+    "id": "la",
+    "name": "Laos",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Vientiane",
+    "people": 7873046,
+    "area": 236800,
+    "flag": true
+  },
+  {
+    "id": "lv",
+    "name": "Latvia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Riga",
+    "people": 1847785,
+    "area": 64559,
+    "flag": true
+  },
+  {
+    "id": "lb",
+    "name": "Lebanon",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Beirut",
+    "people": 5849421,
+    "area": 10452,
+    "flag": true
+  },
+  {
+    "id": "ls",
+    "name": "Lesotho",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Maseru",
+    "people": 2363325,
+    "area": 30355,
+    "flag": true
+  },
+  {
+    "id": "lr",
+    "name": "Liberia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Monrovia",
+    "people": 5731206,
+    "area": 111369,
+    "flag": true
+  },
+  {
+    "id": "ly",
+    "name": "Libya",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Tripoli",
+    "people": 7458555,
+    "area": 1759540,
+    "flag": true
+  },
+  {
+    "id": "li",
+    "name": "Liechtenstein",
+    "region": "Europe",
+    "tier": 2,
+    "capital": "Vaduz",
+    "people": 41024,
+    "area": 160,
+    "flag": true
+  },
+  {
+    "id": "lt",
+    "name": "Lithuania",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Vilnius",
+    "people": 2888774,
+    "area": 65300,
+    "flag": true
+  },
+  {
+    "id": "lu",
+    "name": "Luxembourg",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Luxembourg",
+    "people": 686970,
+    "area": 2586,
+    "flag": true
+  },
+  {
+    "id": "mg",
+    "name": "Madagascar",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Antananarivo",
+    "people": 32740678,
+    "area": 587041,
+    "flag": true
+  },
+  {
+    "id": "mw",
+    "name": "Malawi",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Lilongwe",
+    "people": 22216120,
+    "area": 118484,
+    "flag": true
+  },
+  {
+    "id": "my",
+    "name": "Malaysia",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Kuala Lumpur",
+    "people": 35977838,
+    "area": 330803,
+    "flag": true
+  },
+  {
+    "id": "mv",
+    "name": "Maldives",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Malé",
+    "people": 529676,
+    "area": 300,
+    "flag": true
+  },
+  {
+    "id": "ml",
+    "name": "Mali",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Bamako",
+    "people": 25198821,
+    "area": 1240192,
+    "flag": true
+  },
+  {
+    "id": "mt",
+    "name": "Malta",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Valletta",
+    "people": 579704,
+    "area": 316,
+    "flag": true
+  },
+  {
+    "id": "mh",
+    "name": "Marshall Islands",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Majuro",
+    "people": 36282,
+    "area": 181,
+    "flag": true
+  },
+  {
+    "id": "mr",
+    "name": "Mauritania",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Nouakchott",
+    "people": 5315065,
+    "area": 1030700,
+    "flag": true
+  },
+  {
+    "id": "mu",
+    "name": "Mauritius",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Port Louis",
+    "people": 1243741,
+    "area": 2040,
+    "flag": true
+  },
+  {
+    "id": "mx",
+    "name": "Mexico",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Mexico City",
+    "people": 131946900,
+    "area": 1964375,
+    "flag": true
+  },
+  {
+    "id": "fm",
+    "name": "Micronesia",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Palikir",
+    "people": 113683,
+    "area": 702,
+    "flag": true
+  },
+  {
+    "id": "md",
+    "name": "Moldova",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Chișinău",
+    "people": 2360527,
+    "area": 33846,
+    "flag": true
+  },
+  {
+    "id": "mc",
+    "name": "Monaco",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Monaco",
+    "people": 38341,
+    "area": 2,
+    "flag": true
+  },
+  {
+    "id": "mn",
+    "name": "Mongolia",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Ulan Bator",
+    "people": 3568978,
+    "area": 1564110,
+    "flag": true
+  },
+  {
+    "id": "me",
+    "name": "Montenegro",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Podgorica",
+    "people": 623129,
+    "area": 13812,
+    "flag": true
+  },
+  {
+    "id": "ma",
+    "name": "Morocco",
+    "region": "Africa",
+    "tier": 0,
+    "capital": "Rabat",
+    "people": 38430770,
+    "area": 446550,
+    "flag": true
+  },
+  {
+    "id": "mz",
+    "name": "Mozambique",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Maputo",
+    "people": 35631653,
+    "area": 801590,
+    "flag": true
+  },
+  {
+    "id": "mm",
+    "name": "Myanmar",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Naypyidaw",
+    "people": 54850648,
+    "area": 676578,
+    "flag": true
+  },
+  {
+    "id": "na",
+    "name": "Namibia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Windhoek",
+    "people": 3092816,
+    "area": 825615,
+    "flag": true
+  },
+  {
+    "id": "nr",
+    "name": "Nauru",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": null,
+    "people": 12025,
+    "area": 21,
+    "flag": true
+  },
+  {
+    "id": "np",
+    "name": "Nepal",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Kathmandu",
+    "people": 29618118,
+    "area": 147181,
+    "flag": true
+  },
+  {
+    "id": "nl",
+    "name": "Netherlands",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Amsterdam",
+    "people": 18087633,
+    "area": 41850,
+    "flag": true
+  },
+  {
+    "id": "nz",
+    "name": "New Zealand",
+    "region": "Oceania",
+    "tier": 0,
+    "capital": "Wellington",
+    "people": 5324700,
+    "area": 270467,
+    "flag": true
+  },
+  {
+    "id": "ni",
+    "name": "Nicaragua",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Managua",
+    "people": 7007502,
+    "area": 130373,
+    "flag": true
+  },
+  {
+    "id": "ne",
+    "name": "Niger",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Niamey",
+    "people": 27917831,
+    "area": 1267000,
+    "flag": true
+  },
+  {
+    "id": "ng",
+    "name": "Nigeria",
+    "region": "Africa",
+    "tier": 0,
+    "capital": "Abuja",
+    "people": 237527782,
+    "area": 923768,
+    "flag": true
+  },
+  {
+    "id": "kp",
+    "name": "North Korea",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Pyongyang",
+    "people": 26571036,
+    "area": 120538,
+    "flag": true
+  },
+  {
+    "id": "mk",
+    "name": "North Macedonia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Skopje",
+    "people": 1820909,
+    "area": 25713,
+    "flag": true
+  },
+  {
+    "id": "no",
+    "name": "Norway",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Oslo",
+    "people": 5610870,
+    "area": 323802,
+    "flag": true
+  },
+  {
+    "id": "om",
+    "name": "Oman",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Muscat",
+    "people": 5494691,
+    "area": 309500,
+    "flag": true
+  },
+  {
+    "id": "pk",
+    "name": "Pakistan",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Islamabad",
+    "people": 255219554,
+    "area": 881912,
+    "flag": true
+  },
+  {
+    "id": "pw",
+    "name": "Palau",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Ngerulmud",
+    "people": 17663,
+    "area": 459,
+    "flag": true
+  },
+  {
+    "id": "ps",
+    "name": "Palestine",
+    "region": "Asia",
+    "tier": 1,
+    "capital": null,
+    "people": 5413596,
+    "area": 6220,
+    "flag": true
+  },
+  {
+    "id": "pa",
+    "name": "Panama",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Panama City",
+    "people": 4571189,
+    "area": 75417,
+    "flag": true
+  },
+  {
+    "id": "pg",
+    "name": "Papua New Guinea",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Port Moresby",
+    "people": 10762817,
+    "area": 462840,
+    "flag": true
+  },
+  {
+    "id": "py",
+    "name": "Paraguay",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Asunción",
+    "people": 7013078,
+    "area": 406752,
+    "flag": true
+  },
+  {
+    "id": "pe",
+    "name": "Peru",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Lima",
+    "people": 34576665,
+    "area": 1285216,
+    "flag": true
+  },
+  {
+    "id": "ph",
+    "name": "Philippines",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Manila",
+    "people": 116786962,
+    "area": 342353,
+    "flag": true
+  },
+  {
+    "id": "pl",
+    "name": "Poland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Warsaw",
+    "people": 36435861,
+    "area": 312679,
+    "flag": true
+  },
+  {
+    "id": "pt",
+    "name": "Portugal",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Lisbon",
+    "people": 10804871,
+    "area": 92090,
+    "flag": true
+  },
+  {
+    "id": "qa",
+    "name": "Qatar",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Doha",
+    "people": 2972215,
+    "area": 11586,
+    "flag": true
+  },
+  {
+    "id": "cg",
+    "name": "Republic of the Congo",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Brazzaville",
+    "people": 6484437,
+    "area": 342000,
+    "flag": true
+  },
+  {
+    "id": "ro",
+    "name": "Romania",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Bucharest",
+    "people": 19020271,
+    "area": 238391,
+    "flag": true
+  },
+  {
+    "id": "ru",
+    "name": "Russia",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Moscow",
+    "people": 143513328,
+    "area": 17098242,
+    "flag": true
+  },
+  {
+    "id": "rw",
+    "name": "Rwanda",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Kigali",
+    "people": 14569341,
+    "area": 26338,
+    "flag": true
+  },
+  {
+    "id": "kn",
+    "name": "Saint Kitts and Nevis",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Basseterre",
+    "people": 46922,
+    "area": 261,
+    "flag": true
+  },
+  {
+    "id": "lc",
+    "name": "Saint Lucia",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Castries",
+    "people": 180149,
+    "area": 616,
+    "flag": true
+  },
+  {
+    "id": "vc",
+    "name": "Saint Vincent and the Grenadines",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Kingstown",
+    "people": 99924,
+    "area": 389,
+    "flag": true
+  },
+  {
+    "id": "ws",
+    "name": "Samoa",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Apia",
+    "people": 219306,
+    "area": 2842,
+    "flag": true
+  },
+  {
+    "id": "sm",
+    "name": "San Marino",
+    "region": "Europe",
+    "tier": 2,
+    "capital": "City of San Marino",
+    "people": 34109,
+    "area": 61,
+    "flag": true
+  },
+  {
+    "id": "sa",
+    "name": "Saudi Arabia",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Riyadh",
+    "people": 36973555,
+    "area": 2149690,
+    "flag": true
+  },
+  {
+    "id": "sn",
+    "name": "Senegal",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Dakar",
+    "people": 18931966,
+    "area": 196722,
+    "flag": true
+  },
+  {
+    "id": "rs",
+    "name": "Serbia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Belgrade",
+    "people": 6549143,
+    "area": 88361,
+    "flag": true
+  },
+  {
+    "id": "sc",
+    "name": "Seychelles",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Victoria",
+    "people": 122730,
+    "area": 452,
+    "flag": true
+  },
+  {
+    "id": "sl",
+    "name": "Sierra Leone",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Freetown",
+    "people": 8819794,
+    "area": 71740,
+    "flag": true
+  },
+  {
+    "id": "sg",
+    "name": "Singapore",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Singapore",
+    "people": 6111175,
+    "area": 710,
+    "flag": true
+  },
+  {
+    "id": "sk",
+    "name": "Slovakia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Bratislava",
+    "people": 5413813,
+    "area": 49037,
+    "flag": true
+  },
+  {
+    "id": "si",
+    "name": "Slovenia",
+    "region": "Europe",
+    "tier": 1,
+    "capital": "Ljubljana",
+    "people": 2130986,
+    "area": 20273,
+    "flag": true
+  },
+  {
+    "id": "sb",
+    "name": "Solomon Islands",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Honiara",
+    "people": 838645,
+    "area": 28896,
+    "flag": true
+  },
+  {
+    "id": "so",
+    "name": "Somalia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Mogadishu",
+    "people": 19654739,
+    "area": 637657,
+    "flag": true
+  },
+  {
+    "id": "za",
+    "name": "South Africa",
+    "region": "Africa",
+    "tier": 0,
+    "capital": null,
+    "people": 64747319,
+    "area": 1221037,
+    "flag": true
+  },
+  {
+    "id": "kr",
+    "name": "South Korea",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Seoul",
+    "people": 51684564,
+    "area": 100210,
+    "flag": true
+  },
+  {
+    "id": "ss",
+    "name": "South Sudan",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Juba",
+    "people": 12188788,
+    "area": 619745,
+    "flag": true
+  },
+  {
+    "id": "es",
+    "name": "Spain",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Madrid",
+    "people": 49355143,
+    "area": 505992,
+    "flag": true
+  },
+  {
+    "id": "lk",
+    "name": "Sri Lanka",
+    "region": "Asia",
+    "tier": 1,
+    "capital": null,
+    "people": 21756000,
+    "area": 65610,
+    "flag": true
+  },
+  {
+    "id": "sd",
+    "name": "Sudan",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Khartoum",
+    "people": 51662147,
+    "area": 1886068,
+    "flag": true
+  },
+  {
+    "id": "sr",
+    "name": "Suriname",
+    "region": "Americas",
+    "tier": 2,
+    "capital": "Paramaribo",
+    "people": 639850,
+    "area": 163820,
+    "flag": true
+  },
+  {
+    "id": "se",
+    "name": "Sweden",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Stockholm",
+    "people": 10596620,
+    "area": 450295,
+    "flag": true
+  },
+  {
+    "id": "ch",
+    "name": "Switzerland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Bern",
+    "people": 9092436,
+    "area": 41284,
+    "flag": true
+  },
+  {
+    "id": "sy",
+    "name": "Syria",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Damascus",
+    "people": 25620427,
+    "area": 185180,
+    "flag": true
+  },
+  {
+    "id": "st",
+    "name": "São Tomé and Príncipe",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "São Tomé",
+    "people": 240254,
+    "area": 964,
+    "flag": true
+  },
+  {
+    "id": "tw",
+    "name": "Taiwan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Taipei",
+    "people": null,
+    "area": 36193,
+    "flag": true
+  },
+  {
+    "id": "tj",
+    "name": "Tajikistan",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Dushanbe",
+    "people": 10786734,
+    "area": 143100,
+    "flag": true
+  },
+  {
+    "id": "tz",
+    "name": "Tanzania",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Dodoma",
+    "people": 70545865,
+    "area": 945087,
+    "flag": true
+  },
+  {
+    "id": "th",
+    "name": "Thailand",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Bangkok",
+    "people": 71619863,
+    "area": 513120,
+    "flag": true
+  },
+  {
+    "id": "tl",
+    "name": "Timor-Leste",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Dili",
+    "people": 1418517,
+    "area": 14874,
+    "flag": true
+  },
+  {
+    "id": "tg",
+    "name": "Togo",
+    "region": "Africa",
+    "tier": 2,
+    "capital": "Lomé",
+    "people": 8591626,
+    "area": 56785,
+    "flag": true
+  },
+  {
+    "id": "to",
+    "name": "Tonga",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Nuku'alofa",
+    "people": 103742,
+    "area": 747,
+    "flag": true
+  },
+  {
+    "id": "tt",
+    "name": "Trinidad and Tobago",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Port of Spain",
+    "people": 1367764,
+    "area": 5130,
+    "flag": true
+  },
+  {
+    "id": "tn",
+    "name": "Tunisia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Tunis",
+    "people": 12348573,
+    "area": 163610,
+    "flag": true
+  },
+  {
+    "id": "tr",
+    "name": "Turkey",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Ankara",
+    "people": 85878556,
+    "area": 783562,
+    "flag": true
+  },
+  {
+    "id": "tm",
+    "name": "Turkmenistan",
+    "region": "Asia",
+    "tier": 2,
+    "capital": "Ashgabat",
+    "people": 7618847,
+    "area": 488100,
+    "flag": true
+  },
+  {
+    "id": "tv",
+    "name": "Tuvalu",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Funafuti",
+    "people": 9492,
+    "area": 26,
+    "flag": true
+  },
+  {
+    "id": "ug",
+    "name": "Uganda",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Kampala",
+    "people": 51384894,
+    "area": 241550,
+    "flag": true
+  },
+  {
+    "id": "ua",
+    "name": "Ukraine",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "Kyiv",
+    "people": 38980376,
+    "area": 603500,
+    "flag": true
+  },
+  {
+    "id": "ae",
+    "name": "United Arab Emirates",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Abu Dhabi",
+    "people": 11513149,
+    "area": 83600,
+    "flag": true
+  },
+  {
+    "id": "gb",
+    "name": "United Kingdom",
+    "region": "Europe",
+    "tier": 0,
+    "capital": "London",
+    "people": 69487000,
+    "area": 242900,
+    "flag": true
+  },
+  {
+    "id": "us",
+    "name": "United States",
+    "region": "Americas",
+    "tier": 0,
+    "capital": "Washington D.C.",
+    "people": 341784857,
+    "area": 9372610,
+    "flag": true
+  },
+  {
+    "id": "uy",
+    "name": "Uruguay",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Montevideo",
+    "people": 3384688,
+    "area": 181034,
+    "flag": true
+  },
+  {
+    "id": "uz",
+    "name": "Uzbekistan",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Tashkent",
+    "people": 37053428,
+    "area": 447400,
+    "flag": true
+  },
+  {
+    "id": "vu",
+    "name": "Vanuatu",
+    "region": "Oceania",
+    "tier": 2,
+    "capital": "Port Vila",
+    "people": 335169,
+    "area": 12189,
+    "flag": true
+  },
+  {
+    "id": "va",
+    "name": "Vatican City",
+    "region": "Europe",
+    "tier": 1,
+    "capital": null,
+    "people": null,
+    "area": 0,
+    "flag": true
+  },
+  {
+    "id": "ve",
+    "name": "Venezuela",
+    "region": "Americas",
+    "tier": 1,
+    "capital": "Caracas",
+    "people": 28516896,
+    "area": 916445,
+    "flag": true
+  },
+  {
+    "id": "vn",
+    "name": "Vietnam",
+    "region": "Asia",
+    "tier": 0,
+    "capital": "Hanoi",
+    "people": 101598527,
+    "area": 331212,
+    "flag": true
+  },
+  {
+    "id": "ye",
+    "name": "Yemen",
+    "region": "Asia",
+    "tier": 1,
+    "capital": "Sana'a",
+    "people": 41773878,
+    "area": 527968,
+    "flag": true
+  },
+  {
+    "id": "zm",
+    "name": "Zambia",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Lusaka",
+    "people": 21913874,
+    "area": 752612,
+    "flag": true
+  },
+  {
+    "id": "zw",
+    "name": "Zimbabwe",
+    "region": "Africa",
+    "tier": 1,
+    "capital": "Harare",
+    "people": 16950795,
+    "area": 390757,
+    "flag": true
+  },
+  {
+    "id": "gb-eng",
+    "name": "England",
+    "region": "Europe",
+    "tier": 0,
+    "capital": null,
+    "people": null,
+    "area": null,
+    "flag": true
+  },
+  {
+    "id": "gb-sct",
+    "name": "Scotland",
+    "region": "Europe",
+    "tier": 0,
+    "capital": null,
+    "people": null,
+    "area": null,
+    "flag": true
+  },
+  {
+    "id": "gb-wls",
+    "name": "Wales",
+    "region": "Europe",
+    "tier": 0,
+    "capital": null,
+    "people": null,
+    "area": null,
+    "flag": true
+  }
+]
