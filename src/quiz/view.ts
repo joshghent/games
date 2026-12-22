@@ -7,6 +7,7 @@ const HURRY_SECONDS = 3;
 const NEXT_DELAY = 1900;
 const LONGEST_FRAME = 0.1;
 const DOUBLE_TAP_MS = 350;
+const LONG_TEXT = 34;
 const PITCH_STEP = 0.04;
 const TOP_PITCH = 1.6;
 
@@ -118,7 +119,7 @@ export function mountQuiz(
         ${question.flag ? `<img class="flag" src="flags/${question.flag}.svg" alt="">` : ""}
         ${question.passage ? `<p class="passage" dir="auto">${question.passage}</p>` : ""}
       </div>
-      <div class="choices${question.choices.length === 2 ? " pair" : ""}">
+      <div class="choices${question.choices.length === 2 ? " pair" : ""}${question.choices.some(({ text }) => text.length > LONG_TEXT) ? " wordy" : ""}">
         ${question.choices.map(choiceButton).join("")}
       </div>
       <div class="after"></div>`;
@@ -142,6 +143,7 @@ export function mountQuiz(
 
   function finish(tapped: number) {
     reveal(tapped);
+    if (question.onMiss) question.onMiss();
     play("bump");
     const answer = question.choices[question.answer].text;
     showEnd(

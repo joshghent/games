@@ -26,6 +26,7 @@ export interface Question {
   choices: Choice[];
   answer: number;
   note?: string;
+  onMiss?: () => void;
 }
 
 type Random = () => number;
@@ -64,14 +65,14 @@ export function shuffle<T>(items: T[], random: Random): T[] {
 
 const pick = <T>(items: T[], random: Random) => items[Math.floor(random() * items.length)];
 
-function easiestFirst<T extends { tier: number }>(items: T[], random: Random): T[] {
+export function easiestFirst<T extends { tier: number }>(items: T[], random: Random): T[] {
   return items
     .map((item) => ({ item, order: item.tier + random() * TIER_SPREAD }))
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 }
 
-function ask(
+export function ask(
   question: Omit<Question, "choices" | "answer">,
   right: string,
   wrong: string[],
@@ -82,7 +83,7 @@ function ask(
 }
 
 /** Look-alikes come first once the easy questions are over. */
-const closest = <T>(near: T[], all: T[], streak: number) =>
+export const closest = <T>(near: T[], all: T[], streak: number) =>
   (streak < EASY_STREAK ? all : near.concat(all.filter((item) => near.indexOf(item) < 0))).slice(
     0,
     CHOICES - 1,

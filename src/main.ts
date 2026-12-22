@@ -11,6 +11,8 @@ import { TOP_TENS } from "./quiz/topten";
 import { mountTopTen } from "./quiz/toptenView";
 import { bestRun, mountQuiz } from "./quiz/view";
 import { mountWorld } from "./quiz/world";
+import { VOCABULARY } from "./vocab/quiz";
+import { mountLesson, mountVocab, wordsLearned } from "./vocab/view";
 import { load } from "./storage";
 import { isSoundOn, setSoundOn, wakeSound } from "./sound";
 
@@ -108,6 +110,15 @@ function showHome() {
         World Quiz
         <small>Capitals, languages and more</small>
       </a>
+      <a class="tile" href="#vocab">
+        <svg class="tile-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path d="M32 16c-6-5-16-6-26-4v38c10-2 20-1 26 4z" fill="#5aa9e6" />
+          <path d="M32 16c6-5 16-6 26-4v38c-10-2-20-1-26 4z" fill="#3a7bd5" />
+          <path d="M12 22c5-1 10 0 14 2M12 30c5-1 10 0 14 2M38 24c4-2 9-3 14-2M38 32c4-2 9-3 14-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        Vocabulary
+        <small>Words learned: ${wordsLearned()}</small>
+      </a>
       <button class="big-button sound">${soundLabel()}</button>
       <p class="note">No ads. No tracking. Works offline.</p>
     </main>`;
@@ -126,6 +137,9 @@ const goToPictures = () => {
 };
 const goToWorld = () => {
   location.hash = "#world";
+};
+const goToVocab = () => {
+  location.hash = "#vocab";
 };
 const goToPaintings = () => {
   location.hash = "#paint";
@@ -155,6 +169,12 @@ function route() {
     unmount = mountPaint(app, hash.slice(7), goToPaintings, goHome);
   } else if (hash === "#first") {
     unmount = mountQuiz(app, FIRST, "Home", goHome);
+  } else if (hash === "#vocab") {
+    unmount = mountVocab(app, goHome);
+  } else if (hash === "#vocab/learn") {
+    unmount = mountLesson(app, goToVocab);
+  } else if (hash === "#vocab/quiz") {
+    unmount = mountQuiz(app, VOCABULARY, "Back", goToVocab);
   } else if (hash === "#flags") {
     unmount = mountQuiz(app, FLAG, "Home", goHome);
   } else if (topic) {
