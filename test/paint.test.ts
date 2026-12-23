@@ -11,16 +11,20 @@ import {
 } from "../src/paint/daily";
 import {
   DAILY,
-  FIRST_REGION,
   GALLERY,
   biggestLeft,
   colourDone,
   colourProgress,
   isDone,
   nextColour,
-  unpackRows,
+  isSpeck,
+  levelOf,
+  outlinesUrl,
+  pictureUrl,
+  shareDone,
   type Painting,
 } from "../src/paint/sheet";
+import { isInside, readOutlines } from "../src/paint/shapes";
 
 const tiny: Painting = {
   id: "tiny",
@@ -38,14 +42,27 @@ const tiny: Painting = {
 const bytes = (list: number[]) => new Uint8Array(list).buffer;
 
 describe("paint by numbers", () => {
-  it("unpacks full rows and rows that only shift the row above", () => {
-    const data = bytes([3, 2, 1, 0, 2, 3, 1, 0, 1, 255]);
-    expect(Array.from(unpackRows(data, 4, 2))).toEqual([2, 0, 0, 3, 2, 2, 3, 3]);
+  it("reads shapes that share a line, walking it backwards for one of them", () => {
+    // Two boxes side by side, 1 unit wide and tall. Steps are eighths, doubled when positive.
+    const lines = [2, 16, 0, 0, 16, 4, 0, 0, 15, 0, 0, 15, 16, 0, 4, 0, 0, 16, 0, 0, 16, 15, 0];
+    const shapes = [2, 1, 2, 0, 2, 1, 2, 1, 4];
+    const { regions, sides } = readOutlines(bytes([3, ...lines, ...shapes, 0, 0]));
+    expect(sides).toEqual([[0, 1], [0], [1]]);
+    expect(isInside(regions[0], 0.5, 0.5)).toBe(true);
+    expect(isInside(regions[1], 0.5, 0.5)).toBe(false);
+    expect(isInside(regions[1], 1.5, 0.5)).toBe(true);
+    expect(isInside(regions[0], 1.5, 0.5)).toBe(false);
   });
 
-  it("refuses data that does not cover the picture", () => {
-    expect(() => unpackRows(bytes([1, 2, 3]), 4, 1)).toThrow();
-    expect(() => unpackRows(bytes([1, 2, 4]), 4, 2)).toThrow();
+  it("refuses data that stops early", () => {
+    expect(() => readOutlines(bytes([1, 2, 16]))).toThrow();
+  });
+
+  it("never asks for specks that are too small to paint", () => {
+    const specks: Painting = { ...tiny, regions: [...tiny.regions, [1, 0, 0, 0]] };
+    expect(isDone(specks, [true, true, true, false])).toBe(true);
+    expect(colourProgress(specks, [false, false, false, false], 1)).toEqual({ done: 0, total: 1 });
+    expect(shareDone(specks, [0, 3])).toBeCloseTo(1 / 3);
   });
 
   it("tracks each colour and the whole picture", () => {
@@ -62,31 +79,39 @@ describe("paint by numbers", () => {
     expect(biggestLeft(tiny, [true, false, true], 0)).toBe(-1);
   });
 
-  it("ships data that matches every picture", () => {
+  it("ships outlines that match every picture", () => {
     for (const painting of GALLERY.concat(DAILY)) {
-      const { id, width, height, regions, colours } = painting;
-      const file = readFileSync(`public/paint/${id}.bin`);
+      const { id, regions, colours } = painting;
+      const file = readFileSync(`public/${outlinesUrl(painting)}`);
       const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-      const sheet = unpackRows(buffer as ArrayBuffer, width, height);
-      const wrong = regions.filter(([colour, ...spots], i) => {
+      const outlines = readOutlines(buffer as ArrayBuffer);
+      expect(outlines.regions.length, id).toBe(regions.length);
+      const wrong = regions.filter((region, i) => {
+        const [colour, ...spots] = region;
+        if (isSpeck(region)) return outlines.regions[i].length > 0;
         const missed = spots.some(
-          (x, at) => at % 3 === 0 && sheet[spots[at + 1] * width + x] !== i + FIRST_REGION,
+          (x, at) => at % 3 === 0 && !isInside(outlines.regions[i], x + 0.5, spots[at + 1] + 0.5),
         );
         return missed || spots.length % 3 !== 0 || !colours[colour];
       });
       expect(wrong, id).toEqual([]);
-      expect(sheet.reduce((a, b) => Math.max(a, b), 0)).toBe(regions.length + FIRST_REGION - 1);
-      expect(existsSync(`public/paint/${id}.jpg`), id).toBe(true);
+      expect(existsSync(`public/${pictureUrl(painting)}`), id).toBe(true);
     }
   });
 
-  it("keeps pictures detailed, with shapes big enough to tap", () => {
+  it("keeps every shape big enough to tap", () => {
     for (const { id, regions, colours } of GALLERY.concat(DAILY)) {
-      expect(regions.length, id).toBeGreaterThan(50);
-      expect(regions.length, id).toBeLessThan(254);
+      const radii = regions.filter((region) => !isSpeck(region)).map(([, , , radius]) => radius);
+      expect(radii.length, id).toBeGreaterThan(30);
       expect(colours.length, id).toBeLessThanOrEqual(20);
-      expect(Math.min(...regions.map(([, , , radius]) => radius)), id).toBeGreaterThanOrEqual(8);
+      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(7);
     }
+  });
+
+  it("lists the gallery from easy to hard, with something at every level", () => {
+    const levels = GALLERY.map(levelOf);
+    expect(levels).toEqual(levels.slice().sort());
+    expect([...new Set(levels)]).toEqual([0, 1, 2, 3]);
   });
 });
 

@@ -943,6 +943,36 @@ a.big-button {
   opacity: 0.5;
 }
 
+.painting {
+  text-decoration: none;
+}
+
+.gallery .painting img {
+  height: 200px;
+  object-fit: cover;
+}
+
+.painting .name {
+  display: block;
+  padding: 6px 6px 8px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.painting .name small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.level span {
+  color: #ffd43a;
+}
+
 .painting.started img {
   opacity: 0.75;
 }
@@ -954,8 +984,8 @@ a.big-button {
 
 .painting .tick {
   position: absolute;
+  top: 6px;
   right: 6px;
-  bottom: 6px;
   width: 44px;
   height: 44px;
   border-radius: 22px;
@@ -969,8 +999,8 @@ a.big-button {
 
 .painting .progress {
   position: absolute;
+  top: 8px;
   right: 8px;
-  bottom: 8px;
   left: 8px;
   height: 10px;
   border-radius: 5px;
@@ -1213,6 +1243,144 @@ a.big-button {
   position: static;
   flex: none;
   background: var(--bar);
+}
+
+.paint .win.finale {
+  padding: 10px 12px 14px;
+  background: linear-gradient(#ee4f6b, #c93a63);
+}
+
+.finale h2 {
+  margin: 0;
+  color: #ffe27a;
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 3px 0 rgba(43, 37, 64, 0.45);
+}
+
+.finale h2 i {
+  display: inline-block;
+  font-style: normal;
+  -webkit-animation: letter 0.6s both;
+  animation: letter 0.6s both;
+}
+
+.finale .plate {
+  margin: 4px 8px 8px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.finale .plate b {
+  font-size: 21px;
+}
+
+.finale .tally {
+  max-width: none;
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.finale .tally b {
+  display: inline-block;
+  margin: 3px;
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: rgba(43, 37, 64, 0.35);
+}
+
+.finale .big-button {
+  min-width: 0;
+  min-height: 48px;
+  margin: 4px;
+  padding: 8px 16px;
+  font-size: 18px;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .paint.finished {
+    flex-direction: row;
+  }
+
+  .paint .win.finale {
+    width: 46%;
+    overflow-y: auto;
+  }
+
+  .finale h2 {
+    font-size: 34px;
+  }
+
+  .finale .big-button {
+    min-height: 42px;
+    font-size: 16px;
+  }
+}
+
+.confetti {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  border-radius: 2px;
+}
+
+@-webkit-keyframes confetti {
+  from {
+    -webkit-transform: translateY(0) rotate(0) rotateX(0);
+  }
+  to {
+    -webkit-transform: translateY(110vh) rotate(420deg) rotateX(900deg);
+  }
+}
+
+@keyframes confetti {
+  from {
+    transform: translateY(0) rotate(0) rotateX(0);
+  }
+  to {
+    transform: translateY(110vh) rotate(420deg) rotateX(900deg);
+  }
+}
+
+@-webkit-keyframes letter {
+  from {
+    opacity: 0;
+    -webkit-transform: translateY(40px) scale(0.3);
+  }
+  60% {
+    -webkit-transform: translateY(-10px) scale(1.15);
+  }
+}
+
+@keyframes letter {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.3);
+  }
+  60% {
+    transform: translateY(-10px) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+
+.swatch.unused {
+  display: none;
 }
 
 .palette {

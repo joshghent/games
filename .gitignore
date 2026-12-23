@@ -4,3 +4,4 @@ dist
 .DS_Store
 art/sfx_takes
 __pycache__
+art/paint_sources

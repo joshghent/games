@@ -32,6 +32,10 @@ run = "uv run tools/build_words.py"
 description = "Build the paint-by-numbers sheets listed in tools/art_list.py into public/paint"
 run = "uv run tools/build_paint.py"
 
+[tasks.paintings]
+description = "Download the paintings in tools/paintings.csv and build paint-by-numbers sheets into public/paintings"
+run = "uv run tools/build_paintings.py"
+
 [tasks.quiz]
 description = "Build the quiz countries, flags and language samples into src/quiz and public/flags"
 run = "uv run tools/build_quiz.py"

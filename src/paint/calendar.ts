@@ -9,7 +9,7 @@ import {
   moveMonth,
   streak,
 } from "./daily";
-import { pictureUrl } from "./list";
+import { pictureUrl } from "./sheet";
 import { dailyId, finishedDays, savedProgress } from "./progress";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

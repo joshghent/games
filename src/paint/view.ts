@@ -1,15 +1,21 @@
+import { makeArtist, rgbOf, type Place } from "./artist";
+import { readOutlines, type Outlines } from "./shapes";
 import {
-  FIRST_REGION,
   GALLERY,
+  LEVELS,
   biggestLeft,
+  blankSheet,
   colourDone,
   colourProgress,
   isDone,
+  isSpeck,
+  levelOf,
   nextColour,
-  unpackRows,
+  outlinesUrl,
+  shapeCount,
   type Painting,
 } from "./sheet";
-import { dailyFor, dayKey, dayName, isOpen } from "./daily";
+import { dailyFor, dayKey, dayName, isOpen, streak } from "./daily";
 import {
   dailyId,
   finishDay,
@@ -33,14 +39,9 @@ interface Job {
   moreLabel: string;
 }
 
-const UNPAINTED = [255, 255, 255];
-const INK = [43, 37, 64];
-const CHECK_LIGHT = [255, 255, 255];
-const CHECK_DARK = [196, 203, 214];
-const CHECK_SIZE = 8;
 const SMALLEST_NUMBER = 8;
 const LARGEST_NUMBER = 30;
-const MOST_ZOOM = 6;
+const MOST_ZOOM = 10;
 const ZOOM_STEP = 1.6;
 const FIND_SIZE = 40;
 const FIND_PULSE_MS = 1400;
@@ -48,11 +49,13 @@ const POUR_MS = 420;
 const HOLD_MS = 420;
 const MOVE_SLOP = 8;
 const FINGER = 12;
+const ROOMY = 9;
 const ZOOM_ROOM = 58;
-const TONES = 24;
-const GLOW = 0.1;
-const SHADE = 0.13;
-const GRAIN = 2;
+const WALL_ROOM = 34;
+const REPLAY_WAIT_MS = 1500;
+const REPLAY_MS = 4200;
+const CONFETTI = 70;
+const CONFETTI_COLOURS = ["#ffd43a", "#ff7d6b", "#7ed957", "#3f97e8", "#c08cf0", "#ffffff"];
 const HINT_MS = 3500;
 const HELD_KEY = "paintHeld";
 const RING = 2 * Math.PI * 22;
@@ -60,41 +63,10 @@ const FONT = "-apple-system, Helvetica, Arial, sans-serif";
 
 const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
 
-function rgbOf(hex: string) {
-  const value = parseInt(hex.slice(1), 16);
-  return [value >> 16, (value >> 8) & 255, value & 255];
-}
-
 const isDark = (hex: string) => {
   const [r, g, b] = rgbOf(hex);
   return r * 0.299 + g * 0.587 + b * 0.114 < 140;
 };
-
-/** The same colour from its lightest tone to its darkest. */
-const tonesOf = (rgb: number[]) =>
-  Array.from({ length: TONES }, (_, tone) => {
-    const light = GLOW - (tone / (TONES - 1)) * (GLOW + SHADE);
-    const mix = (c: number) => Math.round(light > 0 ? c + (255 - c) * light * 2 : c * (1 + light));
-    return pack(rgb.map(mix));
-  });
-
-/** Lights every shape from its top left, with a little grain, so that paint does not look flat. */
-function lightOf(regionOf: Uint8Array, width: number, count: number) {
-  const first = Array.from({ length: count }, () => Infinity);
-  const last = Array.from({ length: count }, () => -Infinity);
-  const slant = (i: number) => (i % width) * 0.6 + Math.floor(i / width);
-  regionOf.forEach((region, i) => {
-    first[region] = Math.min(first[region], slant(i));
-    last[region] = Math.max(last[region], slant(i));
-  });
-  return regionOf.map((region, i) => {
-    const along = (slant(i) - first[region]) / Math.max(1, last[region] - first[region]);
-    const grain = (Math.random() + Math.random() - 1) * GRAIN;
-    return Math.max(0, Math.min(TONES - 1, Math.round(along * (TONES - 1) + grain)));
-  });
-}
-
-const pack = ([r, g, b]: number[]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 
 export function mountGalleryPaint(
   root: HTMLElement,
@@ -147,12 +119,11 @@ function mountPaint(root: HTMLElement, job: Job, goBack: () => void, goHome: () 
   root.querySelector(".bar")!.addEventListener("click", (event) => {
     if ((event.target as HTMLElement).dataset.action === "back") goBack();
   });
-  fetch(`paint/${painting.id}.bin`)
+  fetch(outlinesUrl(painting))
     .then((response) => response.arrayBuffer())
     .then((buffer) => {
       if (stopped) return;
-      const sheet = unpackRows(buffer, painting.width, painting.height);
-      stop = startPainting(root, job, sheet, goBack, goHome);
+      stop = startPainting(root, job, readOutlines(buffer), goBack, goHome);
     });
   return () => {
     stopped = true;
@@ -163,14 +134,14 @@ function mountPaint(root: HTMLElement, job: Job, goBack: () => void, goHome: () 
 function startPainting(
   root: HTMLElement,
   job: Job,
-  regionOf: Uint8Array,
+  outlines: Outlines,
   goBack: () => void,
   goHome: () => void,
 ) {
   const { painting } = job;
   const { width, height, colours, regions } = painting;
   const saved = savedProgress(job.saveId);
-  let painted = regions.map(() => job.finished && !saved);
+  let painted = regions.map((region) => (job.finished && !saved) || isSpeck(region));
   if (saved) saved.painted.forEach((i) => (painted[i] = true));
   let selected = nextColour(painting, painted);
   let zoom = 1;
@@ -184,7 +155,14 @@ function startPainting(
   let hintTimer = 0;
   let frame = 0;
   let found = { region: -1, until: 0 };
-  let pour: { x: number; y: number; reach: number; start: number } | null = null;
+  let pour: { region: number; x: number; y: number; reach: number; start: number } | null = null;
+  let beforePour = { for: painted, painted };
+  let replay = 0;
+  let replayTimer = 0;
+  const colourOrder = regions
+    .map((_, i) => i)
+    .filter((i) => !isSpeck(regions[i]))
+    .sort((a, b) => regions[a][0] - regions[b][0] || regions[b][3] - regions[a][3]);
   let press: {
     x: number;
     y: number;
@@ -216,7 +194,7 @@ function startPainting(
         ${colours
           .map(
             (colour, i) => `
-          <button class="swatch${isDark(colour) ? " dark" : ""}" data-colour="${i}" data-sound="none" aria-label="Colour ${i + 1}">
+          <button class="swatch${colourProgress(painting, painted, i).total ? "" : " unused"}${isDark(colour) ? " dark" : ""}" data-colour="${i}" data-sound="none" aria-label="Colour ${i + 1}">
             <svg viewBox="0 0 52 52" aria-hidden="true">
               <circle cx="26" cy="26" r="22" class="track" />
               <circle cx="26" cy="26" r="22" class="done" stroke-dasharray="0 ${RING}" transform="rotate(-90 26 26)" />
@@ -227,11 +205,20 @@ function startPainting(
           )
           .join("")}
       </div>
-      <div class="win bottom" hidden>
-        <h2>Well done!</h2>
-        <p>${painting.title}${job.note ? ` · ${job.note}` : ""}</p>
+      <div class="win bottom finale" hidden>
+        <div class="confetti" aria-hidden="true"></div>
+        <h2 aria-label="Well done!">${"Well done!"
+          .split("")
+          .map(
+            (letter, i) =>
+              `<i style="animation-delay:${i * 60}ms;-webkit-animation-delay:${i * 60}ms">${letter === " " ? "&nbsp;" : letter}</i>`,
+          )
+          .join("")}</h2>
+        <p class="plate"><b>${painting.title}</b>${painting.artist || job.note ? `<br />${painting.artist || job.note}` : ""}</p>
+        <p class="tally"></p>
         <span>
-          <button class="big-button" data-action="more">${job.moreLabel}</button>
+          <button class="big-button on" data-action="more">${job.moreLabel}</button>
+          <button class="big-button" data-action="replay">▶ Watch again</button>
           <button class="big-button" data-action="restart">Paint again</button>
           <button class="big-button" data-action="home">Home</button>
         </span>
@@ -250,68 +237,8 @@ function startPainting(
   const zoomBox = root.querySelector(".zoom") as HTMLElement;
   const hint = root.querySelector(".hint") as HTMLElement;
   const winPanel = root.querySelector(".win") as HTMLElement;
-  const sheet = document.createElement("canvas");
-  sheet.width = width;
-  sheet.height = height;
-  const sheetContext = sheet.getContext("2d")!;
-  const before = document.createElement("canvas");
-  before.width = width;
-  before.height = height;
-  const image = sheetContext.createImageData(width, height);
-  const pixels = new Uint32Array(image.data.buffer);
-  const flat = new Uint32Array(width * height);
-  const fills = colours.map((colour) => tonesOf(rgbOf(colour)));
-  const light = lightOf(regionOf, width, regions.length + FIRST_REGION);
-  const borders: number[] = [];
-  for (let y = 1; y < height - 1; y++) {
-    for (let i = y * width + 1; i < (y + 1) * width - 1; i++) {
-      const own = regionOf[i];
-      if (
-        regionOf[i + 1] !== own ||
-        regionOf[i - 1] !== own ||
-        regionOf[i + width] !== own ||
-        regionOf[i - width] !== own
-      ) {
-        borders.push(i);
-      }
-    }
-  }
-
-  function paintSheet() {
-    const plain = pack(UNPAINTED);
-    const checks = [pack(CHECK_LIGHT), pack(CHECK_DARK)];
-    const cell = Math.max(4, Math.round(CHECK_SIZE / fit));
-    const flatOf = (colour: number) => fills[0].map(() => colour);
-    const checked = flatOf(0);
-    const blank = flatOf(plain);
-    const tones = [flatOf(pack(INK)), blank].concat(
-      regions.map(([colour], i) =>
-        painted[i] ? fills[colour] : colour === selected ? checked : blank,
-      ),
-    );
-    for (let y = 0, i = 0; y < height; y++) {
-      const odd = Math.floor(y / cell);
-      for (let x = 0; x < width; x++, i++) {
-        flat[i] = tones[regionOf[i]][light[i]] || checks[(odd + Math.floor(x / cell)) & 1];
-      }
-    }
-    pixels.set(flat);
-    for (const i of borders) {
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      for (let row = i - width; row <= i + width; row += width) {
-        for (let at = row - 1; at <= row + 1; at++) {
-          r += flat[at] & 255;
-          g += (flat[at] >> 8) & 255;
-          b += (flat[at] >> 16) & 255;
-        }
-      }
-      pixels[i] = pack([Math.round(r / 9), Math.round(g / 9), Math.round(b / 9)]);
-    }
-    sheetContext.putImageData(image, 0, 0);
-  }
-
+  const confetti = root.querySelector(".confetti") as HTMLElement;
+  const artist = makeArtist(context, painting, outlines);
   const scale = () => fit * zoom;
   const corner = () => ({
     x: (viewWidth - width * fit) / 2,
@@ -351,32 +278,67 @@ function startPainting(
     zoomAround(zoom * factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
   }
 
+  /** The gold frame a finished picture hangs in. */
+  function drawFrame({ x, y, scale: s }: Place) {
+    const wide = width * s;
+    const tall = height * s;
+    const band = (out: number, colour: string | CanvasGradient) => {
+      context.fillStyle = colour;
+      context.fillRect(x - out, y - out, wide + out * 2, tall + out * 2);
+    };
+    const gold = context.createLinearGradient(x, y, x + wide, y + tall);
+    ["#ffe58f", "#d99a2b", "#fff0b5", "#c98420", "#ffdf7a"].forEach((colour, i) =>
+      gold.addColorStop(i / 4, colour),
+    );
+    context.save();
+    context.shadowColor = "rgba(20, 35, 63, 0.45)";
+    context.shadowBlur = 22 * pixelRatio();
+    context.shadowOffsetY = 9 * pixelRatio();
+    band(20, "#a96a17");
+    context.restore();
+    band(18, gold);
+    band(8, "#a96a17");
+    band(6, "#fffaf0");
+  }
+
+  /** What to show while the finished picture paints itself again. */
+  function replayed(now: number) {
+    const shown = blankSheet(painting);
+    const share = Math.max(0, Math.min(1, (now - replay) / REPLAY_MS));
+    colourOrder.slice(0, Math.round(share * colourOrder.length)).forEach((i) => (shown[i] = true));
+    if (share >= 1) replay = 0;
+    return shown;
+  }
+
   function draw() {
     cancelAnimationFrame(frame);
     const ratio = pixelRatio();
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.fillStyle = "#ffe9cc";
+    const done = isDone(painting, painted) && !pour;
+    context.fillStyle = done ? "#f7c9b0" : "#ffe9cc";
     context.fillRect(0, 0, viewWidth, viewHeight);
     const o = origin();
     const s = scale();
-    context.imageSmoothingEnabled = true;
+    const place = { ...o, scale: s, viewWidth, viewHeight, ratio };
     const now = performance.now();
-    const poured = pour ? Math.min(1, (now - pour.start) / POUR_MS) : 1;
-    if (pour && poured < 1) {
-      context.drawImage(before, o.x, o.y, width * s, height * s);
-      context.save();
-      context.beginPath();
-      const reach = pour.reach * poured * poured * s;
-      context.arc(o.x + pour.x * s, o.y + pour.y * s, reach, 0, Math.PI * 2);
-      context.clip();
-      context.drawImage(sheet, o.x, o.y, width * s, height * s);
-      context.restore();
-    } else {
+    if (pour && now - pour.start >= POUR_MS) {
       pour = null;
-      context.drawImage(sheet, o.x, o.y, width * s, height * s);
+      if (isDone(painting, painted)) return showFinale();
     }
+    if (done) drawFrame(place);
+    const poured = pour ? Math.pow((now - pour.start) / POUR_MS, 2) : 1;
+    if (pour && beforePour.for !== painted) {
+      beforePour = { for: painted, painted: painted.slice() };
+      beforePour.painted[pour.region] = false;
+    }
+    const sharp = artist.draw(
+      place,
+      replay ? replayed(now) : pour ? beforePour.painted : painted,
+      selected,
+      pour && { ...pour, reach: pour.reach * poured },
+    );
     context.strokeStyle = "#2b2540";
-    context.lineWidth = 3;
+    context.lineWidth = done ? 1 : 3;
     context.strokeRect(o.x, o.y, width * s, height * s);
     context.lineJoin = "round";
     context.textAlign = "center";
@@ -384,8 +346,8 @@ function startPainting(
     const label = (colour: number, x: number, y: number, radius: number) => {
       const size = Math.min(LARGEST_NUMBER, radius * s * 1.15);
       if (size < SMALLEST_NUMBER) return;
-      const sx = o.x + (x + 0.5) * s;
-      const sy = o.y + (y + 0.5) * s;
+      const sx = o.x + x * s;
+      const sy = o.y + y * s;
       if (sx < -20 || sy < -20 || sx > viewWidth + 20 || sy > viewHeight + 20) return;
       const mine = colour === selected;
       context.font = `${mine ? 800 : 600} ${Math.round(size)}px ${FONT}`;
@@ -407,18 +369,12 @@ function startPainting(
       const [, x, y, radius] = regions[found.region];
       const grow = 1 - (found.until - now) / FIND_PULSE_MS;
       context.beginPath();
-      context.arc(
-        o.x + (x + 0.5) * s,
-        o.y + (y + 0.5) * s,
-        radius * s + 10 + grow * 40,
-        0,
-        Math.PI * 2,
-      );
+      context.arc(o.x + x * s, o.y + y * s, radius * s + 10 + grow * 40, 0, Math.PI * 2);
       context.lineWidth = 5;
       context.strokeStyle = `rgba(200, 85, 61, ${1 - grow})`;
       context.stroke();
       frame = requestAnimationFrame(draw);
-    } else if (pour) {
+    } else if (pour || replay || !sharp) {
       frame = requestAnimationFrame(draw);
     }
     zoomOutButton.disabled = zoom <= 1;
@@ -426,7 +382,7 @@ function startPainting(
   }
 
   function showPalette() {
-    const done = isDone(painting, painted);
+    const done = isDone(painting, painted) && !pour;
     swatches.forEach((swatch, i) => {
       const progress = colourProgress(painting, painted, i);
       const finished = progress.done === progress.total;
@@ -437,8 +393,10 @@ function startPainting(
       swatch.classList.toggle("on", i === selected);
     });
     if (winPanel.hidden === done) {
+      root.querySelector(".paint")!.classList.toggle("finished", done);
       palette.hidden = done;
       winPanel.hidden = !done;
+      if (done) showFacts();
       zoomBox.hidden = done;
       restartButton.hidden = done;
       findButton.hidden = done;
@@ -455,14 +413,14 @@ function startPainting(
   }
 
   function render() {
-    paintSheet();
     draw();
     showPalette();
   }
 
   /** Fits the picture beside the zoom buttons if there is room, or else above them. */
   function fitPicture() {
-    const fitInto = (tall: number) => Math.min((viewWidth - 16) / width, (tall - 16) / height);
+    const edge = isDone(painting, painted) && !pour ? WALL_ROOM * 2 : 16;
+    const fitInto = (tall: number) => Math.min((viewWidth - edge) / width, (tall - edge) / height);
     fit = fitInto(viewHeight);
     const beside = (viewWidth - width * fit) / 2 > ZOOM_ROOM * 2;
     footRoom = beside || zoomBox.hidden ? 0 : ZOOM_ROOM;
@@ -480,18 +438,52 @@ function startPainting(
     canvas.style.width = viewWidth + "px";
     canvas.style.height = viewHeight + "px";
     fitPicture();
-    paintSheet();
     clampPan();
     draw();
   }
 
+  /** Records a finished picture. The party starts once the last paint has spread. */
   function finished() {
     forget(job.saveId);
     job.finish();
     save("paintCount", load("paintCount", 0) + 1);
+  }
+
+  function showFinale() {
     zoom = 1;
     pan = { x: 0, y: 0 };
-    setTimeout(() => play("win"), 300);
+    render();
+    play("win");
+    throwConfetti();
+    clearTimeout(replayTimer);
+    replayTimer = window.setTimeout(watchAgain, REPLAY_WAIT_MS);
+  }
+
+  function watchAgain() {
+    clearTimeout(replayTimer);
+    replay = performance.now();
+    draw();
+  }
+
+  function throwConfetti() {
+    const any = (most: number) => Math.random() * most;
+    confetti.innerHTML = Array.from({ length: CONFETTI }, (_, i) => {
+      const timing = `${(2.4 + any(2)).toFixed(2)}s ${any(0.9).toFixed(2)}s`;
+      const look = `left:${any(100).toFixed(1)}%;width:${Math.round(7 + any(7))}px;height:${Math.round(9 + any(10))}px;background:${CONFETTI_COLOURS[i % CONFETTI_COLOURS.length]}`;
+      return `<i style="${look};-webkit-animation:confetti ${timing} linear both;animation:confetti ${timing} linear both"></i>`;
+    }).join("");
+  }
+
+  function showFacts() {
+    const level = levelOf(painting);
+    const days = streak(finishedDays(), dayKey(new Date()));
+    const facts = [
+      `${LEVELS[level]} ${"★".repeat(level + 1)}`,
+      `${shapeCount(painting)} shapes`,
+      `${colours.length} colours`,
+    ];
+    if (job.note && days > 1) facts.push(`🔥 ${days} days in a row`);
+    root.querySelector(".tally")!.innerHTML = facts.map((fact) => `<b>${fact}</b>`).join(" ");
   }
 
   function shakeSwatch() {
@@ -508,14 +500,13 @@ function startPainting(
   /** The shape under a finger, favouring one that can be painted when a line or its edge is hit. */
   function regionAt(clientX: number, clientY: number) {
     const { x, y } = toSheet(clientX, clientY);
-    const at = (px: number, py: number) =>
-      px < 0 || py < 0 || px >= width || py >= height
-        ? -1
-        : regionOf[Math.floor(py) * width + Math.floor(px)] - FIRST_REGION;
+    const at = (px: number, py: number) => artist.regionAt(px, py);
     const exact = at(x, y);
     if (isMine(exact)) return exact;
     let nearest = exact;
-    for (let reach = FINGER / 3; reach <= FINGER; reach += FINGER / 3) {
+    // A tap well inside another empty shape was meant for that shape, not for one beside it.
+    const roomy = exact >= 0 && !painted[exact] && regions[exact][3] * scale() >= ROOMY;
+    for (let reach = FINGER / 3; reach <= (roomy ? FINGER / 3 : FINGER); reach += FINGER / 3) {
       for (let turn = 0; turn < 8; turn++) {
         const angle = (turn * Math.PI) / 4;
         const near = at(
@@ -546,10 +537,8 @@ function startPainting(
       showHint();
       return;
     }
-    before.getContext("2d")!.drawImage(sheet, 0, 0);
     const { x, y } = toSheet(clientX, clientY);
-    const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
-    pour = { x, y, reach, start: performance.now() };
+    pour = { region, x, y, reach: artist.reachOf(region, x, y), start: performance.now() };
     painted = painted.slice();
     painted[region] = true;
     play("paint_fill");
@@ -579,7 +568,10 @@ function startPainting(
   }
 
   function restart() {
-    painted = regions.map(() => false);
+    painted = blankSheet(painting);
+    replay = 0;
+    clearTimeout(replayTimer);
+    confetti.innerHTML = "";
     selected = nextColour(painting, painted);
     forget(job.saveId);
     render();
@@ -592,8 +584,8 @@ function startPainting(
     const [, x, y, radius] = regions[region];
     zoom = Math.max(zoom, Math.min(MOST_ZOOM, FIND_SIZE / (radius * fit)));
     const base = corner();
-    pan.x = viewWidth / 2 - base.x - (x + 0.5) * scale();
-    pan.y = viewHeight / 2 - base.y - (y + 0.5) * scale();
+    pan.x = viewWidth / 2 - base.x - x * scale();
+    pan.y = viewHeight / 2 - base.y - y * scale();
     clampPan();
     found = { region, until: performance.now() + FIND_PULSE_MS };
     draw();
@@ -736,17 +728,24 @@ function startPainting(
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "more") goBack();
     if (action === "restart") restart();
+    if (action === "replay") watchAgain();
     if (action === "home") goHome();
   });
 
   window.addEventListener("resize", resize);
   resize();
-  render();
+  if (saved && isDone(painting, painted)) {
+    finished();
+    showFinale();
+  } else {
+    render();
+  }
   if (!isDone(painting, painted)) showHint();
 
   return () => {
     cancelAnimationFrame(frame);
     clearTimeout(confirmTimer);
+    clearTimeout(replayTimer);
     clearTimeout(holdTimer);
     clearTimeout(hintTimer);
     window.removeEventListener("resize", resize);

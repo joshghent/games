@@ -1,6 +1,6 @@
 import { bestScore } from "../fly/view";
 import { dailyFor, dayKey } from "../paint/daily";
-import { pictureUrl } from "../paint/list";
+import { pictureUrl } from "../paint/sheet";
 import { finishedDays } from "../paint/progress";
 import { bestRun } from "../quiz/view";
 import { isSoundOn, setSoundOn } from "../sound";

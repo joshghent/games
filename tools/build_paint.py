@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "pillow", "resvg-py", "scipy"]
+# dependencies = ["numpy", "opencv-python-headless", "pillow", "resvg-py", "scikit-image", "scipy"]
 # ///
 """Turn the pictures in art_list.py into paint-by-numbers sheets."""
 
@@ -16,6 +16,7 @@ from scipy import ndimage
 
 from art_kit import HEIGHT, INK, RAMPS, WHITE, WIDTH
 from art_list import DAILY, GALLERY, draw, is_bouquet, kind_of
+from vectors import outlines_of, pack_shapes
 
 OUTPUT = Path("public/paint")
 LIST = Path("src/paint/sheets.json")
@@ -23,9 +24,7 @@ SMALLEST_RADIUS = 12
 GROUP_RADIUS = 8
 SAME_COLOUR_REACH = 45
 GROUP_REACH = 12
-PRINTED = 2
 MOST_COLOURS = 20
-MOST_REGIONS = 253
 LABEL_GAP = 230
 LABEL_ROOM = 24
 THUMB_SCALE = 0.4
@@ -185,36 +184,12 @@ def labels_of(region: np.ndarray, radii: np.ndarray, spots: list) -> list[list[i
     return labels
 
 
-def varint(value: int) -> bytes:
-    out = bytearray()
-    while value > 127:
-        out.append(value & 127 | 128)
-        value >>= 7
-    out.append(value)
-    return bytes(out)
-
-
-def pack(ids: np.ndarray) -> bytes:
-    """Rows of runs. See unpackRows in src/paint/sheet.ts, which reads this."""
-    out = bytearray()
-    last_values, last_starts = None, None
-    for row in ids:
-        starts = np.flatnonzero(np.diff(row)) + 1
-        values = row[np.concatenate(([0], starts))]
-        if last_values is not None and np.array_equal(values, last_values):
-            shift = starts - last_starts
-            if len(shift) == 0 or np.abs(shift).max() <= 127:
-                out.append(0)
-                out += shift.astype(np.int8).tobytes()
-                last_starts = starts
-                continue
-        out += varint(len(values))
-        lengths = np.diff(np.concatenate(([0], starts, [len(row)])))
-        for value, length in zip(values, lengths):
-            out.append(int(value))
-            out += varint(int(length))
-        last_values, last_starts = values, starts
-    return bytes(out)
+def cover_of(svg: str, colour: str) -> np.ndarray:
+    """How much of each pixel one colour covers, drawn at twice the size."""
+    for other in [INK, WHITE, *(shade for ramp in RAMPS.values() for shade in ramp)]:
+        svg = svg.replace(other, "#000001" if other == colour else "#fffffe")
+    png = resvg_py.svg_to_bytes(svg_string=svg, width=WIDTH * 2)
+    return 1 - np.asarray(Image.open(io.BytesIO(bytes(png))).convert("L")) / 255
 
 
 def build(name: str) -> dict:
@@ -223,14 +198,14 @@ def build(name: str) -> dict:
     region, colours = drop_slivers(*split(pixels))
     svg, colours = fewer_colours(svg, region, colours)
     radii, spots = radii_of(region, len(colours))
-    if len(colours) > MOST_REGIONS:
-        raise SystemExit(f"{name} has too many regions: {len(colours)}")
-    ids = np.where(region > 0, region + PRINTED - 1, (pixels == rgb_number(WHITE)).astype(np.int32))
+    _, nearest = ndimage.distance_transform_edt(region == 0, return_indices=True)
+    under_ink = region[tuple(nearest)] - 1
+    white, ink = [outlines_of(cover_of(svg, colour), 2) if colour in svg else [] for colour in (WHITE, INK)]
     used = {colour: 0 for colour in colours}
     for colour, area in zip(colours, np.bincount(region.ravel(), minlength=len(colours) + 1)[1:]):
         used[colour] += int(area)
     order = sorted(used, key=lambda colour: -used[colour])
-    (OUTPUT / f"{name}.bin").write_bytes(pack(ids.astype(np.int32)))
+    (OUTPUT / f"{name}.bin").write_bytes(pack_shapes(under_ink, len(colours), 1.5, 0.6, white, ink))
     thumb = resvg_py.svg_to_bytes(svg_string=svg, width=round(WIDTH * THUMB_SCALE))
     Image.open(io.BytesIO(bytes(thumb))).convert("RGB").save(OUTPUT / f"{name}.jpg", quality=80, optimize=True)
     return {

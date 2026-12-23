@@ -1,3 +1,4 @@
+import traced from "./paintings.json";
 import data from "./sheets.json";
 
 /** The roomiest spot for the number, then x, y and radius of any repeats in a wide area. */
@@ -6,6 +7,7 @@ export type Region = [colour: number, x: number, y: number, radius: number, ...r
 export interface Painting {
   id: string;
   title: string;
+  artist?: string;
   width: number;
   height: number;
   colours: string[];
@@ -13,59 +15,60 @@ export interface Painting {
 }
 
 const SHEETS = data as unknown as { gallery: Painting[]; daily: Painting[] };
-export const GALLERY = SHEETS.gallery;
 export const DAILY = SHEETS.daily;
 
-/** In sheet data 0 is an ink line, 1 is printed white and the first region is 2. */
-export const FIRST_REGION = 2;
+/**
+ * Specks too small to tap were folded into the shapes round them. They keep their place in the
+ * list, with no radius, so that pictures begun before then still open where they were left.
+ */
+export const isSpeck = ([, , , radius]: Region) => radius === 0;
 
-/** Reads the rows written by pack() in tools/build_paint.py. */
-export function unpackRows(buffer: ArrayBuffer, width: number, height: number) {
-  const bytes = new Uint8Array(buffer);
-  const sheet = new Uint8Array(width * height);
-  let at = 0;
-  let values: number[] = [];
-  let starts: number[] = [];
-  const varint = () => {
-    let value = 0;
-    let shift = 0;
-    let byte;
-    do {
-      byte = bytes[at++];
-      value |= (byte & 127) << shift;
-      shift += 7;
-    } while (byte > 127);
-    return value;
-  };
-  for (let y = 0; y < height; y++) {
-    if (at >= bytes.length) throw new Error(`picture data stops at row ${y} of ${height}`);
-    const count = varint();
-    if (count === 0) {
-      starts = starts.map((start, i) => (i === 0 ? 0 : start + ((bytes[at++] << 24) >> 24)));
-    } else {
-      values = [];
-      starts = [];
-      let x = 0;
-      for (let i = 0; i < count; i++) {
-        values.push(bytes[at++]);
-        starts.push(x);
-        x += varint();
-      }
-      if (x !== width) throw new Error(`row ${y} has ${x} pixels, expected ${width}`);
-    }
-    for (let i = 0; i < values.length; i++) {
-      const end = i + 1 < starts.length ? starts[i + 1] : width;
-      sheet.fill(values[i], y * width + starts[i], y * width + end);
-    }
-  }
-  return sheet;
+export const blankSheet = (painting: Painting) => painting.regions.map(isSpeck);
+
+export const shapeCount = (painting: Painting) =>
+  painting.regions.filter((region) => !isSpeck(region)).length;
+
+const FIDDLY = 0.013;
+
+/** How much work a picture is: its shapes, with small ones counting double, and its colours. */
+export function effortOf(painting: Painting) {
+  const side = Math.max(painting.width, painting.height);
+  const shapes = painting.regions.reduce(
+    (sum, region) => sum + (isSpeck(region) ? 0 : region[3] / side < FIDDLY ? 2 : 1),
+    0,
+  );
+  return shapes + painting.colours.length;
 }
+
+export const LEVELS = ["Easy", "Medium", "Hard", "Expert"];
+const LEVEL_STARTS = [0, 160, 195, 230];
+
+export function levelOf(painting: Painting) {
+  const effort = effortOf(painting);
+  return LEVEL_STARTS.filter((start) => effort >= start).length - 1;
+}
+
+export const PAINTINGS = (traced as unknown as Painting[]).map((painting) => ({
+  ...painting,
+  title: painting.title.split(/,? from the series| \(/)[0],
+}));
+
+/** Every picture that is not a daily one, from the easiest to the hardest. */
+export const GALLERY = SHEETS.gallery
+  .concat(PAINTINGS)
+  .map((painting) => ({ painting, effort: effortOf(painting) }))
+  .sort((a, b) => a.effort - b.effort)
+  .map(({ painting }) => painting);
+
+const fileOf = (painting: Painting) => `${painting.artist ? "paintings" : "paint"}/${painting.id}`;
+export const pictureUrl = (painting: Painting) => `${fileOf(painting)}.jpg`;
+export const outlinesUrl = (painting: Painting) => `${fileOf(painting)}.bin`;
 
 export function colourProgress(painting: Painting, painted: boolean[], colour: number) {
   let total = 0;
   let done = 0;
-  painting.regions.forEach(([c], i) => {
-    if (c !== colour) return;
+  painting.regions.forEach((region, i) => {
+    if (region[0] !== colour || isSpeck(region)) return;
     total++;
     if (painted[i]) done++;
   });
@@ -78,13 +81,19 @@ export const colourDone = (painting: Painting, painted: boolean[], colour: numbe
 };
 
 export const isDone = (painting: Painting, painted: boolean[]) =>
-  painting.regions.every((_, i) => painted[i]);
+  painting.regions.every((region, i) => painted[i] || isSpeck(region));
+
+/** The part of a picture that is painted, from 0 to 1. */
+export function shareDone(painting: Painting, painted: number[]) {
+  const done = painted.filter((i) => painting.regions[i] && !isSpeck(painting.regions[i])).length;
+  return done / shapeCount(painting);
+}
 
 export function biggestLeft(painting: Painting, painted: boolean[], colour: number) {
   let best = -1;
-  painting.regions.forEach(([c, , , radius], i) => {
-    if (c !== colour || painted[i]) return;
-    if (best < 0 || radius > painting.regions[best][3]) best = i;
+  painting.regions.forEach((region, i) => {
+    if (region[0] !== colour || painted[i] || isSpeck(region)) return;
+    if (best < 0 || region[3] > painting.regions[best][3]) best = i;
   });
   return best;
 }
