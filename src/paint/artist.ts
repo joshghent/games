@@ -105,11 +105,21 @@ export function makeArtist(screen: CanvasRenderingContext2D, art: Painting, outl
     context.save();
     toPicture(context, place);
     if (patch) {
-      const edge = 2 / place.scale;
-      const [left, top, right, bottom] = patch;
+      // Whole pixels only: an edge part way across one leaves a faint line in the picture.
+      const { x, y, scale, ratio } = place;
+      const [left, top] = [patch[0] * scale + x - 2, patch[1] * scale + y - 2];
+      const [right, bottom] = [patch[2] * scale + x + 2, patch[3] * scale + y + 2];
+      const [fromX, fromY] = [Math.floor(left * ratio), Math.floor(top * ratio)];
+      context.setTransform(1, 0, 0, 1, 0, 0);
       context.beginPath();
-      context.rect(left - edge, top - edge, right - left + edge * 2, bottom - top + edge * 2);
+      context.rect(
+        fromX,
+        fromY,
+        Math.ceil(right * ratio) - fromX,
+        Math.ceil(bottom * ratio) - fromY,
+      );
       context.clip();
+      toPicture(context, place);
     }
     context.beginPath();
     context.rect(0, 0, art.width, art.height);

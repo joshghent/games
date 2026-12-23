@@ -12,9 +12,8 @@ export function mountVocab(root: HTMLElement, goHome: () => void): () => void {
   const due = dueCount(cards, today());
   const started = WORDS.filter(({ word }) => cards[word]);
   root.innerHTML = `
-    <div class="bar"><button data-action="home">‹ Home</button></div>
+    <div class="bar"><button data-action="home">‹ Home</button><h1>Vocabulary</h1></div>
     <main class="topics">
-      <h2>Vocabulary</h2>
       <a class="topic" href="#vocab/learn">Learn words<small>${
         due ? `${due} to go over again today` : "Cards with new words and old ones to remember"
       }</small></a>

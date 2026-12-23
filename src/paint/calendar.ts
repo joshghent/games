@@ -23,9 +23,8 @@ export function mountCalendar(root: HTMLElement, goBack: () => void): () => void
   let month = lastMonth || thisMonth;
 
   root.innerHTML = `
-    <div class="bar"><button data-action="back">‹ Back</button></div>
+    <div class="bar"><button data-action="back">‹ Back</button><h1>Daily Picture</h1></div>
     <main class="pictures calendar">
-      <h2>Daily pictures</h2>
       <p>${row ? `🔥 ${row} ${row === 1 ? "day" : "days"} in a row` : "Paint today’s picture to start a run."}</p>
       <div class="month">
         <button data-step="-1" aria-label="Month before">‹</button>

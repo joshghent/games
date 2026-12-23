@@ -156,7 +156,6 @@ const cardHtml = (card: Card) => `
 const soundLabel = () => (isSoundOn() ? "🔊 Sound on" : "🔇 Sound off");
 
 export function mountHome(root: HTMLElement): () => void {
-  document.body.classList.add("at-home");
   root.innerHTML = `
     <div class="bar home-bar">
       <h1>Games</h1>
@@ -192,7 +191,6 @@ export function mountHome(root: HTMLElement): () => void {
 
   return () => {
     lastScroll = home.scrollTop;
-    document.body.classList.remove("at-home");
     window.removeEventListener("resize", showMore);
   };
 }

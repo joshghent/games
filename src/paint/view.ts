@@ -1,3 +1,4 @@
+import { startStopwatch, timeText } from "./stopwatch";
 import { makeArtist, rgbOf, type Place } from "./artist";
 import { readOutlines, type Outlines } from "./shapes";
 import {
@@ -6,7 +7,7 @@ import {
   biggestLeft,
   blankSheet,
   colourDone,
-  colourProgress,
+  progressOf,
   isDone,
   isSpeck,
   levelOf,
@@ -23,6 +24,8 @@ import {
   finishedDays,
   finishedPictures,
   forget,
+  paintTime,
+  savePaintTime,
   saveProgress,
   savedProgress,
 } from "./progress";
@@ -42,11 +45,17 @@ interface Job {
 const SMALLEST_NUMBER = 8;
 const LARGEST_NUMBER = 30;
 const MOST_ZOOM = 10;
+/** The smallest shape can always be brought up to this size, half way across, under a finger. */
+const ROOMY_RADIUS = 24;
+/** With more colours than this, finished ones leave the bar and the numbers get smaller. */
+const MANY_COLOURS = 40;
+/** Three digits need smaller figures to stay inside their shape. */
+const LONG_NUMBER = 0.78;
 const ZOOM_STEP = 1.6;
 const FIND_SIZE = 40;
 const FIND_PULSE_MS = 1400;
 const POUR_MS = 420;
-const HOLD_MS = 420;
+const HOLD_MS = 320;
 const MOVE_SLOP = 8;
 const FINGER = 12;
 const ROOMY = 9;
@@ -143,7 +152,13 @@ function startPainting(
   const saved = savedProgress(job.saveId);
   let painted = regions.map((region) => (job.finished && !saved) || isSpeck(region));
   if (saved) saved.painted.forEach((i) => (painted[i] = true));
+  const timeBefore = (saved && saved.time) || { ms: 0, partial: saved !== null };
+  let partial = timeBefore.partial;
+  const stopwatch = startStopwatch(timeBefore.ms, keepTime);
   let selected = nextColour(painting, painted);
+  const many = colours.length > MANY_COLOURS;
+  const smallest = Math.min(...regions.filter((region) => !isSpeck(region)).map((r) => r[3]));
+  const mostZoom = () => Math.max(MOST_ZOOM, ROOMY_RADIUS / (smallest * fit));
   let zoom = 1;
   let pan = { x: 0, y: 0 };
   let fit = 1;
@@ -173,6 +188,7 @@ function startPainting(
   } | null = null;
   let pinch: { distance: number; zoom: number; point: { x: number; y: number } } | null = null;
 
+  const atStart = progressOf(painting, painted);
   root.innerHTML = `
     <div class="paint">
       <div class="bar">
@@ -190,11 +206,11 @@ function startPainting(
           <button data-action="zoom-in" aria-label="Zoom in">+</button>
         </div>
       </div>
-      <div class="palette">
+      <div class="palette${many ? " many" : ""}">
         ${colours
           .map(
             (colour, i) => `
-          <button class="swatch${colourProgress(painting, painted, i).total ? "" : " unused"}${isDark(colour) ? " dark" : ""}" data-colour="${i}" data-sound="none" aria-label="Colour ${i + 1}">
+          <button class="swatch${atStart[i].total ? "" : " unused"}${isDark(colour) ? " dark" : ""}" data-colour="${i}" data-sound="none" aria-label="Colour ${i + 1}">
             <svg viewBox="0 0 52 52" aria-hidden="true">
               <circle cx="26" cy="26" r="22" class="track" />
               <circle cx="26" cy="26" r="22" class="done" stroke-dasharray="0 ${RING}" transform="rotate(-90 26 26)" />
@@ -264,7 +280,7 @@ function startPainting(
 
   function zoomAround(next: number, clientX: number, clientY: number) {
     const point = toSheet(clientX, clientY);
-    zoom = Math.max(1, Math.min(MOST_ZOOM, next));
+    zoom = Math.max(1, Math.min(mostZoom(), next));
     const rect = canvas.getBoundingClientRect();
     const base = corner();
     pan.x = clientX - rect.left - base.x - point.x * scale();
@@ -315,7 +331,7 @@ function startPainting(
     const ratio = pixelRatio();
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const done = isDone(painting, painted) && !pour;
-    context.fillStyle = done ? "#f7c9b0" : "#ffe9cc";
+    context.fillStyle = done ? "#f7c9b0" : "#ffeed6";
     context.fillRect(0, 0, viewWidth, viewHeight);
     const o = origin();
     const s = scale();
@@ -344,7 +360,8 @@ function startPainting(
     context.textAlign = "center";
     context.textBaseline = "middle";
     const label = (colour: number, x: number, y: number, radius: number) => {
-      const size = Math.min(LARGEST_NUMBER, radius * s * 1.15);
+      const long = colour >= 99 ? LONG_NUMBER : 1;
+      const size = Math.min(LARGEST_NUMBER, radius * s * 1.15) * long;
       if (size < SMALLEST_NUMBER) return;
       const sx = o.x + x * s;
       const sy = o.y + y * s;
@@ -378,13 +395,17 @@ function startPainting(
       frame = requestAnimationFrame(draw);
     }
     zoomOutButton.disabled = zoom <= 1;
-    zoomInButton.disabled = zoom >= MOST_ZOOM;
+    zoomInButton.disabled = zoom >= mostZoom();
   }
 
   function showPalette() {
     const done = isDone(painting, painted) && !pour;
+    const all = progressOf(painting, painted);
     swatches.forEach((swatch, i) => {
-      const progress = colourProgress(painting, painted, i);
+      const progress = all[i];
+      const state = `${progress.done} ${i === selected}`;
+      if (swatch.dataset.state === state) return;
+      swatch.dataset.state = state;
       const finished = progress.done === progress.total;
       const ring = swatch.querySelector(".done") as SVGCircleElement;
       ring.setAttribute("stroke-dasharray", `${(progress.done / progress.total) * RING} ${RING}`);
@@ -444,6 +465,7 @@ function startPainting(
 
   /** Records a finished picture. The party starts once the last paint has spread. */
   function finished() {
+    savePaintTime(job.saveId, timeSoFar());
     forget(job.saveId);
     job.finish();
     save("paintCount", load("paintCount", 0) + 1);
@@ -474,7 +496,15 @@ function startPainting(
     }).join("");
   }
 
+  const timeSoFar = () => ({ ms: stopwatch.read(), partial });
+
+  /** Only a picture that has been started has a place to keep its time. */
+  function keepTime() {
+    if (savedProgress(job.saveId)) saveProgress(job.saveId, painted, timeSoFar());
+  }
+
   function showFacts() {
+    const time = paintTime(job.saveId);
     const level = levelOf(painting);
     const days = streak(finishedDays(), dayKey(new Date()));
     const facts = [
@@ -482,6 +512,7 @@ function startPainting(
       `${shapeCount(painting)} shapes`,
       `${colours.length} colours`,
     ];
+    if (time) facts.unshift(`⏱ ${time.partial ? "Over " : ""}${timeText(time.ms)}`);
     if (job.note && days > 1) facts.push(`🔥 ${days} days in a row`);
     root.querySelector(".tally")!.innerHTML = facts.map((fact) => `<b>${fact}</b>`).join(" ");
   }
@@ -544,7 +575,7 @@ function startPainting(
     play("paint_fill");
     if (colourDone(painting, painted, selected)) selected = nextColour(painting, painted, selected);
     if (isDone(painting, painted)) finished();
-    else saveProgress(job.saveId, painted);
+    else saveProgress(job.saveId, painted, timeSoFar());
     render();
   }
 
@@ -574,6 +605,8 @@ function startPainting(
     confetti.innerHTML = "";
     selected = nextColour(painting, painted);
     forget(job.saveId);
+    stopwatch.reset();
+    partial = false;
     render();
   }
 
@@ -582,7 +615,7 @@ function startPainting(
     const region = biggestLeft(painting, painted, selected);
     if (region < 0) return;
     const [, x, y, radius] = regions[region];
-    zoom = Math.max(zoom, Math.min(MOST_ZOOM, FIND_SIZE / (radius * fit)));
+    zoom = Math.max(zoom, Math.min(mostZoom(), FIND_SIZE / (radius * fit)));
     const base = corner();
     pan.x = viewWidth / 2 - base.x - x * scale();
     pan.y = viewHeight / 2 - base.y - y * scale();
@@ -643,7 +676,7 @@ function startPainting(
     if (!pinch) return;
     const [a, b] = [touches[0], touches[1]];
     const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    zoom = Math.max(1, Math.min(MOST_ZOOM, (pinch.zoom * distance) / pinch.distance));
+    zoom = Math.max(1, Math.min(mostZoom(), (pinch.zoom * distance) / pinch.distance));
     const rect = canvas.getBoundingClientRect();
     const base = corner();
     pan.x = (a.clientX + b.clientX) / 2 - rect.left - base.x - pinch.point.x * scale();
@@ -743,6 +776,8 @@ function startPainting(
   if (!isDone(painting, painted)) showHint();
 
   return () => {
+    keepTime();
+    stopwatch.stop();
     cancelAnimationFrame(frame);
     clearTimeout(confirmTimer);
     clearTimeout(replayTimer);

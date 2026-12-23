@@ -40,8 +40,8 @@ export function effortOf(painting: Painting) {
   return shapes + painting.colours.length;
 }
 
-export const LEVELS = ["Easy", "Medium", "Hard", "Expert"];
-const LEVEL_STARTS = [0, 160, 195, 230];
+export const LEVELS = ["Easy", "Medium", "Hard", "Expert", "Master"];
+const LEVEL_STARTS = [0, 180, 230, 600, 2000];
 
 export function levelOf(painting: Painting) {
   const effort = effortOf(painting);
@@ -64,21 +64,19 @@ const fileOf = (painting: Painting) => `${painting.artist ? "paintings" : "paint
 export const pictureUrl = (painting: Painting) => `${fileOf(painting)}.jpg`;
 export const outlinesUrl = (painting: Painting) => `${fileOf(painting)}.bin`;
 
-export function colourProgress(painting: Painting, painted: boolean[], colour: number) {
-  let total = 0;
-  let done = 0;
+/** How far along every colour is, in one pass, as a picture can have hundreds. */
+export function progressOf(painting: Painting, painted: boolean[]) {
+  const progress = painting.colours.map(() => ({ done: 0, total: 0 }));
   painting.regions.forEach((region, i) => {
-    if (region[0] !== colour || isSpeck(region)) return;
-    total++;
-    if (painted[i]) done++;
+    if (isSpeck(region)) return;
+    progress[region[0]].total++;
+    if (painted[i]) progress[region[0]].done++;
   });
-  return { done, total };
+  return progress;
 }
 
-export const colourDone = (painting: Painting, painted: boolean[], colour: number) => {
-  const { done, total } = colourProgress(painting, painted, colour);
-  return done === total;
-};
+export const colourDone = (painting: Painting, painted: boolean[], colour: number) =>
+  painting.regions.every((region, i) => region[0] !== colour || painted[i] || isSpeck(region));
 
 export const isDone = (painting: Painting, painted: boolean[]) =>
   painting.regions.every((region, i) => painted[i] || isSpeck(region));

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startStopwatch, timeText } from "../src/paint/stopwatch";
 import {
   FIRST_DAY,
   dailyFor,
@@ -14,7 +15,7 @@ import {
   GALLERY,
   biggestLeft,
   colourDone,
-  colourProgress,
+  progressOf,
   isDone,
   nextColour,
   isSpeck,
@@ -61,13 +62,13 @@ describe("paint by numbers", () => {
   it("never asks for specks that are too small to paint", () => {
     const specks: Painting = { ...tiny, regions: [...tiny.regions, [1, 0, 0, 0]] };
     expect(isDone(specks, [true, true, true, false])).toBe(true);
-    expect(colourProgress(specks, [false, false, false, false], 1)).toEqual({ done: 0, total: 1 });
+    expect(progressOf(specks, [false, false, false, false])[1]).toEqual({ done: 0, total: 1 });
     expect(shareDone(specks, [0, 3])).toBeCloseTo(1 / 3);
   });
 
   it("tracks each colour and the whole picture", () => {
     const painted = [true, false, false];
-    expect(colourProgress(tiny, painted, 0)).toEqual({ done: 1, total: 2 });
+    expect(progressOf(tiny, painted)[0]).toEqual({ done: 1, total: 2 });
     expect(colourDone(tiny, painted, 0)).toBe(false);
     expect(nextColour(tiny, [true, true, false], 1)).toBe(0);
     expect(isDone(tiny, [true, true, true])).toBe(true);
@@ -100,18 +101,84 @@ describe("paint by numbers", () => {
   });
 
   it("keeps every shape big enough to tap", () => {
-    for (const { id, regions, colours } of GALLERY.concat(DAILY)) {
+    for (const painting of GALLERY.concat(DAILY)) {
+      const { id, regions, colours } = painting;
+      const hard = levelOf(painting) >= 3;
       const radii = regions.filter((region) => !isSpeck(region)).map(([, , , radius]) => radius);
       expect(radii.length, id).toBeGreaterThan(30);
-      expect(colours.length, id).toBeLessThanOrEqual(20);
-      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(7);
+      if (hard) expect(colours.length, id).toBeGreaterThanOrEqual(100);
+      else expect(colours.length, id).toBeLessThanOrEqual(20);
+      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(hard ? 4 : 7);
     }
   });
 
   it("lists the gallery from easy to hard, with something at every level", () => {
     const levels = GALLERY.map(levelOf);
     expect(levels).toEqual(levels.slice().sort());
-    expect([...new Set(levels)]).toEqual([0, 1, 2, 3]);
+    expect([...new Set(levels)]).toEqual([0, 1, 2, 3, 4]);
+  });
+});
+
+describe("painting time", () => {
+  let now = 0;
+  let hidden = false;
+  const listeners: Record<string, () => void> = {};
+  const fake = {
+    addEventListener: (name: string, run: () => void) => (listeners[name] = run),
+    removeEventListener: () => {},
+  };
+  const wait = (seconds: number) => {
+    for (let i = 0; i < seconds; i++) {
+      now += 1000;
+      if (!hidden) vi.advanceTimersByTime(1000);
+    }
+  };
+  const setHidden = (value: boolean) => {
+    hidden = value;
+    listeners.visibilitychange();
+  };
+
+  beforeEach(() => {
+    now = 0;
+    hidden = false;
+    vi.useFakeTimers();
+    vi.stubGlobal("performance", { now: () => now });
+    vi.stubGlobal("document", Object.defineProperty({ ...fake }, "hidden", { get: () => hidden }));
+    vi.stubGlobal("window", { ...fake, setInterval });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("carries on from before and stops while the app is away", () => {
+    const paused = vi.fn();
+    const watch = startStopwatch(60000, paused);
+    wait(30);
+    setHidden(true);
+    expect(paused).toHaveBeenCalledTimes(1);
+    wait(3600);
+    setHidden(false);
+    wait(10);
+    expect(watch.read()).toBe(100000);
+    watch.reset();
+    wait(5);
+    expect(watch.read()).toBe(5000);
+    watch.stop();
+  });
+
+  it("does not count a sleep that nothing announced", () => {
+    const watch = startStopwatch(0, () => {});
+    wait(10);
+    now += 3600000;
+    expect(watch.read()).toBe(12000);
+    watch.stop();
+  });
+
+  it("reads well at any length", () => {
+    expect(timeText(45400)).toBe("45 sec");
+    expect(timeText(725000)).toBe("12 min 5 sec");
+    expect(timeText(3840000)).toBe("1 hr 4 min");
   });
 });
 

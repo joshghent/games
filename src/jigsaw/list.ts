@@ -24,7 +24,7 @@ export function mountPictureList(root: HTMLElement, goHome: () => void): () => v
     );
 
   root.innerHTML = `
-    <div class="bar"><button data-action="home">‹ Home</button></div>
+    <div class="bar"><button data-action="home">‹ Home</button><h1>Jigsaw</h1></div>
     <main class="pictures">
       ${started.length ? `<h2>Carry on</h2>${tiles(started)}` : ""}
       <h2>My photos</h2>
