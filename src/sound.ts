@@ -102,3 +102,35 @@ export function play(sound: Sound, pitch = 1) {
   source.connect(output);
   source.start(0);
 }
+
+/** Short blips for the controls: [start Hz, end Hz, seconds, loudness, delay in seconds]. */
+const TONES = {
+  tap: [[620, 480, 0.05, 0.16, 0]],
+  pick: [[520, 780, 0.09, 0.18, 0]],
+  nope: [
+    [210, 170, 0.09, 0.22, 0],
+    [180, 140, 0.11, 0.22, 0.1],
+  ],
+  undo: [
+    [760, 420, 0.13, 0.2, 0],
+    [470, 280, 0.16, 0.18, 0.11],
+  ],
+};
+
+export function playTone(name: keyof typeof TONES) {
+  if (!context || !output || !isSoundOn()) return;
+  for (const [from, to, length, loudness, delay] of TONES[name]) {
+    const start = context.currentTime + delay;
+    const wave = context.createOscillator();
+    const volume = context.createGain();
+    wave.type = "triangle";
+    wave.frequency.setValueAtTime(from, start);
+    wave.frequency.exponentialRampToValueAtTime(to, start + length);
+    volume.gain.setValueAtTime(loudness, start);
+    volume.gain.exponentialRampToValueAtTime(0.001, start + length);
+    wave.connect(volume);
+    volume.connect(output);
+    wave.start(start);
+    wave.stop(start + length);
+  }
+}

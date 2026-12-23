@@ -28,6 +28,10 @@ run = ["pnpm build", "pnpm wrangler deploy"]
 description = "Build the Five Letters word lists into src/words/words.json"
 run = "uv run tools/build_words.py"
 
+[tasks.paint]
+description = "Build the paint-by-numbers sheets listed in tools/art_list.py into public/paint"
+run = "uv run tools/build_paint.py"
+
 [tasks.paintings]
 description = "Download the paintings in tools/paintings.csv and build paint-by-numbers sheets into public/paintings"
 run = "uv run tools/build_paintings.py"

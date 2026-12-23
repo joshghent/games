@@ -1,20 +1,34 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  PAINTINGS,
+  FIRST_DAY,
+  dailyFor,
+  dayKey,
+  isOpen,
+  monthDays,
+  moveMonth,
+  streak,
+} from "../src/paint/daily";
+import {
+  DAILY,
+  GALLERY,
   biggestLeft,
   colourDone,
   colourProgress,
-  decodeRuns,
   isDone,
   nextColour,
+  isSpeck,
+  levelOf,
+  outlinesUrl,
+  pictureUrl,
+  shareDone,
   type Painting,
 } from "../src/paint/sheet";
+import { isInside, readOutlines } from "../src/paint/shapes";
 
 const tiny: Painting = {
   id: "tiny",
   title: "Tiny",
-  artist: "",
   width: 4,
   height: 1,
   colours: ["#fff", "#f00"],
@@ -25,15 +39,30 @@ const tiny: Painting = {
   ],
 };
 
-const runsOf = (pairs: number[]) => new Uint16Array(pairs).buffer;
+const bytes = (list: number[]) => new Uint8Array(list).buffer;
 
 describe("paint by numbers", () => {
-  it("unpacks run lengths into a region for every pixel", () => {
-    expect(Array.from(decodeRuns(runsOf([0, 1, 1, 2, 2, 1]), 4))).toEqual([0, 1, 1, 2]);
+  it("reads shapes that share a line, walking it backwards for one of them", () => {
+    // Two boxes side by side, 1 unit wide and tall. Steps are eighths, doubled when positive.
+    const lines = [2, 16, 0, 0, 16, 4, 0, 0, 15, 0, 0, 15, 16, 0, 4, 0, 0, 16, 0, 0, 16, 15, 0];
+    const shapes = [2, 1, 2, 0, 2, 1, 2, 1, 4];
+    const { regions, sides } = readOutlines(bytes([3, ...lines, ...shapes, 0, 0]));
+    expect(sides).toEqual([[0, 1], [0], [1]]);
+    expect(isInside(regions[0], 0.5, 0.5)).toBe(true);
+    expect(isInside(regions[1], 0.5, 0.5)).toBe(false);
+    expect(isInside(regions[1], 1.5, 0.5)).toBe(true);
+    expect(isInside(regions[0], 1.5, 0.5)).toBe(false);
   });
 
-  it("refuses data that does not cover the picture", () => {
-    expect(() => decodeRuns(runsOf([0, 3]), 4)).toThrow();
+  it("refuses data that stops early", () => {
+    expect(() => readOutlines(bytes([1, 2, 16]))).toThrow();
+  });
+
+  it("never asks for specks that are too small to paint", () => {
+    const specks: Painting = { ...tiny, regions: [...tiny.regions, [1, 0, 0, 0]] };
+    expect(isDone(specks, [true, true, true, false])).toBe(true);
+    expect(colourProgress(specks, [false, false, false, false], 1)).toEqual({ done: 0, total: 1 });
+    expect(shareDone(specks, [0, 3])).toBeCloseTo(1 / 3);
   });
 
   it("tracks each colour and the whole picture", () => {
@@ -50,16 +79,76 @@ describe("paint by numbers", () => {
     expect(biggestLeft(tiny, [true, false, true], 0)).toBe(-1);
   });
 
-  it("ships data that matches every painting", () => {
-    for (const painting of PAINTINGS) {
-      const file = readFileSync(`public/paintings/${painting.id}.bin`);
+  it("ships outlines that match every picture", () => {
+    for (const painting of GALLERY.concat(DAILY)) {
+      const { id, regions, colours } = painting;
+      const file = readFileSync(`public/${outlinesUrl(painting)}`);
       const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-      const regionOf = decodeRuns(buffer, painting.width * painting.height);
-      painting.regions.forEach(([colour, x, y], i) => {
-        expect(regionOf[y * painting.width + x], `${painting.id} label ${i}`).toBe(i);
-        expect(colour).toBeLessThan(painting.colours.length);
+      const outlines = readOutlines(buffer as ArrayBuffer);
+      expect(outlines.regions.length, id).toBe(regions.length);
+      const wrong = regions.filter((region, i) => {
+        const [colour, ...spots] = region;
+        if (isSpeck(region)) return outlines.regions[i].length > 0;
+        const missed = spots.some(
+          (x, at) => at % 3 === 0 && !isInside(outlines.regions[i], x + 0.5, spots[at + 1] + 0.5),
+        );
+        return missed || spots.length % 3 !== 0 || !colours[colour];
       });
-      expect(regionOf.reduce((a, b) => Math.max(a, b), 0)).toBe(painting.regions.length - 1);
+      expect(wrong, id).toEqual([]);
+      expect(existsSync(`public/${pictureUrl(painting)}`), id).toBe(true);
     }
+  });
+
+  it("keeps every shape big enough to tap", () => {
+    for (const { id, regions, colours } of GALLERY.concat(DAILY)) {
+      const radii = regions.filter((region) => !isSpeck(region)).map(([, , , radius]) => radius);
+      expect(radii.length, id).toBeGreaterThan(30);
+      expect(colours.length, id).toBeLessThanOrEqual(20);
+      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  it("lists the gallery from easy to hard, with something at every level", () => {
+    const levels = GALLERY.map(levelOf);
+    expect(levels).toEqual(levels.slice().sort());
+    expect([...new Set(levels)]).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe("daily pictures", () => {
+  it("uses the player's own day", () => {
+    expect(dayKey(new Date(2026, 11, 5, 23, 59))).toBe("2026-12-05");
+  });
+
+  it("opens days from the first one up to today", () => {
+    expect(isOpen(FIRST_DAY, "2026-12-23")).toBe(true);
+    expect(isOpen("2026-12-23", "2026-12-23")).toBe(true);
+    expect(isOpen("2026-12-24", "2026-12-23")).toBe(false);
+    expect(isOpen("2026-11-30", "2026-12-23")).toBe(false);
+    expect(isOpen("2027-02-31", "2027-03-23")).toBe(false);
+    expect(isOpen("nonsense", "2026-12-23")).toBe(false);
+  });
+
+  it("gives every day its own picture until they have all been used", () => {
+    expect(dailyFor(FIRST_DAY)).toBe(DAILY[0]);
+    expect(dailyFor("2027-01-01")).toBe(DAILY[31]);
+    expect(new Set(DAILY.map(({ id }) => id)).size).toBe(DAILY.length);
+    const gallery = GALLERY.map(({ id }) => id);
+    expect(DAILY.filter(({ id }) => gallery.indexOf(id) >= 0)).toEqual([]);
+  });
+
+  it("counts days in a row, forgiving today until it is over", () => {
+    const done = ["2026-12-30", "2026-12-31", "2027-01-01"];
+    expect(streak(done, "2027-01-01")).toBe(3);
+    expect(streak(done, "2027-01-02")).toBe(3);
+    expect(streak(done, "2027-01-03")).toBe(0);
+  });
+
+  it("lays months out from Monday", () => {
+    const december = monthDays("2026-12");
+    expect(december.slice(0, 2)).toEqual([null, "2026-12-01"]);
+    expect(december).toHaveLength(32);
+    expect(moveMonth("2026-12", 1)).toBe("2027-01");
+    expect(moveMonth("2027-01", -1)).toBe("2026-12");
   });
 });
