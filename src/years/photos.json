@@ -1,1 +1,410 @@
-[]
+[
+  {
+    "id": "chartists-gather-on-kennington-common",
+    "year": 1848,
+    "title": "Chartists gather on Kennington Common, London",
+    "credit": "William Edward Kilburn"
+  },
+  {
+    "id": "the-writer-edgar-allan-poe",
+    "year": 1849,
+    "title": "The writer Edgar Allan Poe, months before his death",
+    "credit": "Unknown"
+  },
+  {
+    "id": "cannonballs-litter-a-valley-in",
+    "year": 1855,
+    "title": "Cannonballs litter a valley in the Crimean War",
+    "credit": "Roger Fenton"
+  },
+  {
+    "id": "brunel-and-the-launching-chains",
+    "year": 1857,
+    "title": "Brunel and the launching chains of the Great Eastern",
+    "credit": "Robert Howlett"
+  },
+  {
+    "id": "a-tartan-ribbon-the-first",
+    "year": 1861,
+    "title": "A tartan ribbon, the first lasting colour photograph",
+    "credit": "James Clerk Maxwell and Thomas Sutton"
+  },
+  {
+    "id": "abraham-lincoln-visits-the-antietam",
+    "year": 1862,
+    "title": "Abraham Lincoln visits the Antietam battlefield",
+    "credit": "Alexander Gardner"
+  },
+  {
+    "id": "richmond-virginia-in-ruins-as",
+    "year": 1865,
+    "title": "Richmond, Virginia, in ruins as the American Civil War ends",
+    "credit": "Andrew J. Russell"
+  },
+  {
+    "id": "railways-from-east-and-west",
+    "year": 1869,
+    "title": "Railways from east and west meet at Promontory, Utah",
+    "credit": "Andrew J. Russell"
+  },
+  {
+    "id": "eadweard-muybridge-proves-a-galloping",
+    "year": 1878,
+    "title": "Eadweard Muybridge proves a galloping horse leaves the ground",
+    "credit": "Eadweard Muybridge"
+  },
+  {
+    "id": "queen-victoria-photographed-in-london",
+    "year": 1882,
+    "title": "Queen Victoria, photographed in London",
+    "credit": "Alexander Bassano"
+  },
+  {
+    "id": "frost-covers-thousands-of-phone",
+    "year": 1890,
+    "title": "Frost covers thousands of phone lines in Stockholm",
+    "credit": "Unknown"
+  },
+  {
+    "id": "cliff-palace-at-mesa-verde",
+    "year": 1891,
+    "title": "Cliff Palace at Mesa Verde, Colorado",
+    "credit": "Gustaf Nordenskiöld"
+  },
+  {
+    "id": "a-train-bursts-through-the",
+    "year": 1895,
+    "title": "A train bursts through the wall of Montparnasse station, Paris",
+    "credit": "Studio Lévy and Sons"
+  },
+  {
+    "id": "gold-seekers-climb-the-chilkoot",
+    "year": 1898,
+    "title": "Gold seekers climb the Chilkoot Pass to the Klondike",
+    "credit": "George G. Cantwell"
+  },
+  {
+    "id": "the-wright-brothers-first-powered",
+    "year": 1903,
+    "title": "The Wright brothers' first powered flight",
+    "credit": "John T. Daniels"
+  },
+  {
+    "id": "a-girl-at-work-in",
+    "year": 1908,
+    "title": "A girl at work in an American cotton mill",
+    "credit": "Lewis Hine"
+  },
+  {
+    "id": "roald-amundsens-team-at-the",
+    "year": 1911,
+    "title": "Roald Amundsen's team at the South Pole",
+    "credit": "Olav Bjaaland"
+  },
+  {
+    "id": "the-titanic-leaves-southampton",
+    "year": 1912,
+    "title": "The Titanic leaves Southampton",
+    "credit": "F.G.O. Stuart"
+  },
+  {
+    "id": "workers-on-the-ford-assembly",
+    "year": 1913,
+    "title": "Workers on the Ford assembly line",
+    "credit": "Unknown"
+  },
+  {
+    "id": "the-cheshire-regiment-in-a",
+    "year": 1916,
+    "title": "The Cheshire Regiment in a trench on the Somme",
+    "credit": "John Warwick Brooke"
+  },
+  {
+    "id": "australian-soldiers-in-gas-masks",
+    "year": 1917,
+    "title": "Australian soldiers in gas masks near Ypres",
+    "credit": "Frank Hurley"
+  },
+  {
+    "id": "the-baseball-star-babe-ruth",
+    "year": 1920,
+    "title": "The baseball star Babe Ruth",
+    "credit": "Irwin, La Broad and Pudlin"
+  },
+  {
+    "id": "albert-einstein-lecturing-in-vienna",
+    "year": 1921,
+    "title": "Albert Einstein lecturing in Vienna",
+    "credit": "Ferdinand Schmutzer"
+  },
+  {
+    "id": "koreas-first-golf-course-in",
+    "year": 1925,
+    "title": "Korea's first golf course, in Seoul",
+    "credit": "Unknown"
+  },
+  {
+    "id": "einstein-curie-and-others-at",
+    "year": 1927,
+    "title": "Einstein, Curie and others at the Solvay physics conference",
+    "credit": "Benjamin Couprie"
+  },
+  {
+    "id": "charles-lindbergh-with-the-spirit",
+    "year": 1927,
+    "title": "Charles Lindbergh with the Spirit of St Louis",
+    "credit": "Unknown"
+  },
+  {
+    "id": "building-the-empire-state-building",
+    "year": 1930,
+    "title": "Building the Empire State Building",
+    "credit": "Lewis Hine"
+  },
+  {
+    "id": "a-dust-storm-rolls-into",
+    "year": 1935,
+    "title": "A dust storm rolls into Stratford, Texas",
+    "credit": "George E. Marsh"
+  },
+  {
+    "id": "migrant-mother-a-picture-of",
+    "year": 1936,
+    "title": "Migrant Mother, a picture of the Great Depression",
+    "credit": "Dorothea Lange"
+  },
+  {
+    "id": "the-airship-hindenburg-catches-fire",
+    "year": 1937,
+    "title": "The airship Hindenburg catches fire",
+    "credit": "Sam Shere"
+  },
+  {
+    "id": "amelia-earhart-with-her-plane",
+    "year": 1937,
+    "title": "Amelia Earhart with her plane, months before she vanished",
+    "credit": "Underwood and Underwood"
+  },
+  {
+    "id": "a-boy-runs-after-his",
+    "year": 1940,
+    "title": "A boy runs after his father in \"Wait for Me, Daddy\"",
+    "credit": "Claude Dettloff"
+  },
+  {
+    "id": "uss-shaw-explodes-at-pearl",
+    "year": 1941,
+    "title": "USS Shaw explodes at Pearl Harbor",
+    "credit": "US Navy"
+  },
+  {
+    "id": "morning-exercises-at-the-manzanar",
+    "year": 1943,
+    "title": "Morning exercises at the Manzanar internment camp",
+    "credit": "Ansel Adams"
+  },
+  {
+    "id": "american-troops-wade-ashore-on",
+    "year": 1944,
+    "title": "American troops wade ashore on D-Day",
+    "credit": "Robert F. Sargent"
+  },
+  {
+    "id": "princess-elizabeth-in-the-wartime",
+    "year": 1945,
+    "title": "Princess Elizabeth in the wartime ATS",
+    "credit": "Ministry of Information"
+  },
+  {
+    "id": "a-sailors-kiss-in-times",
+    "year": 1945,
+    "title": "A sailor's kiss in Times Square as the war ends",
+    "credit": "Victor Jorgensen"
+  },
+  {
+    "id": "an-atomic-bomb-test-at",
+    "year": 1946,
+    "title": "An atomic bomb test at Bikini Atoll",
+    "credit": "US Department of Defense"
+  },
+  {
+    "id": "berliners-watch-a-plane-bring",
+    "year": 1948,
+    "title": "Berliners watch a plane bring supplies in the airlift",
+    "credit": "Henry Ries, US Air Force"
+  },
+  {
+    "id": "louis-armstrong-and-his-trumpet",
+    "year": 1953,
+    "title": "Louis Armstrong and his trumpet",
+    "credit": "New York World-Telegram"
+  },
+  {
+    "id": "dorothy-counts-walks-to-school",
+    "year": 1957,
+    "title": "Dorothy Counts walks to school past a jeering crowd",
+    "credit": "Douglas Martin"
+  },
+  {
+    "id": "khrushchev-and-nixon-argue-in",
+    "year": 1959,
+    "title": "Khrushchev and Nixon argue in the \"kitchen debate\"",
+    "credit": "Thomas J. O'Halloran"
+  },
+  {
+    "id": "marshals-escort-ruby-bridges-from",
+    "year": 1960,
+    "title": "Marshals escort Ruby Bridges from school in New Orleans",
+    "credit": "US Department of Justice"
+  },
+  {
+    "id": "john-f-kennedy-we-choose",
+    "year": 1962,
+    "title": "John F. Kennedy: \"We choose to go to the Moon\"",
+    "credit": "NASA"
+  },
+  {
+    "id": "the-march-on-washington",
+    "year": 1963,
+    "title": "The March on Washington",
+    "credit": "Warren K. Leffler"
+  },
+  {
+    "id": "the-beatles-arrive-in-new",
+    "year": 1964,
+    "title": "The Beatles arrive in New York",
+    "credit": "United Press International"
+  },
+  {
+    "id": "a-protester-offers-a-flower",
+    "year": 1967,
+    "title": "A protester offers a flower to military police at the Pentagon",
+    "credit": "Albert R. Simpson"
+  },
+  {
+    "id": "earthrise-seen-from-apollo-8",
+    "year": 1968,
+    "title": "Earthrise, seen from Apollo 8",
+    "credit": "Bill Anders, NASA"
+  },
+  {
+    "id": "buzz-aldrin-salutes-the-flag",
+    "year": 1969,
+    "title": "Buzz Aldrin salutes the flag on the Moon",
+    "credit": "Neil Armstrong, NASA"
+  },
+  {
+    "id": "elvis-presley-meets-richard-nixon",
+    "year": 1970,
+    "title": "Elvis Presley meets Richard Nixon",
+    "credit": "Ollie Atkins"
+  },
+  {
+    "id": "richard-nixon-leaves-the-white",
+    "year": 1974,
+    "title": "Richard Nixon leaves the White House after resigning",
+    "credit": "Ollie Atkins"
+  },
+  {
+    "id": "the-space-shuttle-enterprise-on",
+    "year": 1977,
+    "title": "The Space Shuttle Enterprise on a test glide",
+    "credit": "NASA"
+  },
+  {
+    "id": "sadat-carter-and-begin-seal",
+    "year": 1979,
+    "title": "Sadat, Carter and Begin seal the Egypt and Israel peace treaty",
+    "credit": "Warren K. Leffler"
+  },
+  {
+    "id": "mount-st-helens-erupts",
+    "year": 1980,
+    "title": "Mount St Helens erupts",
+    "credit": "Austin Post, USGS"
+  },
+  {
+    "id": "michael-jackson-at-the-white",
+    "year": 1984,
+    "title": "Michael Jackson at the White House with the Reagans",
+    "credit": "White House Photo Office"
+  },
+  {
+    "id": "bruce-mccandless-makes-the-first",
+    "year": 1984,
+    "title": "Bruce McCandless makes the first free-floating spacewalk",
+    "credit": "NASA"
+  },
+  {
+    "id": "princess-diana-dances-with-john",
+    "year": 1985,
+    "title": "Princess Diana dances with John Travolta",
+    "credit": "White House Photo Office"
+  },
+  {
+    "id": "gorbachev-and-reagan-sign-a",
+    "year": 1987,
+    "title": "Gorbachev and Reagan sign a nuclear arms treaty",
+    "credit": "White House Photo Office"
+  },
+  {
+    "id": "crowds-stand-on-the-berlin",
+    "year": 1989,
+    "title": "Crowds stand on the Berlin Wall as it opens",
+    "credit": "Sue Ream, CC BY 3.0"
+  },
+  {
+    "id": "rabin-and-arafat-shake-hands",
+    "year": 1993,
+    "title": "Rabin and Arafat shake hands at the White House",
+    "credit": "Vince Musi, White House"
+  },
+  {
+    "id": "ground-zero-days-after-the",
+    "year": 2001,
+    "title": "Ground Zero, days after the attack on the World Trade Center",
+    "credit": "US Navy"
+  },
+  {
+    "id": "saddam-husseins-statue-is-pulled",
+    "year": 2003,
+    "title": "Saddam Hussein's statue is pulled down in Baghdad",
+    "credit": "US Department of Defense"
+  },
+  {
+    "id": "new-orleans-under-water-after",
+    "year": 2005,
+    "title": "New Orleans under water after Hurricane Katrina",
+    "credit": "Mark Moran, NOAA"
+  },
+  {
+    "id": "barack-obama-is-sworn-in",
+    "year": 2009,
+    "title": "Barack Obama is sworn in as president",
+    "credit": "Cecilio Ricardo, US Air Force"
+  },
+  {
+    "id": "the-situation-room-during-the",
+    "year": 2011,
+    "title": "The Situation Room during the raid on Osama bin Laden",
+    "credit": "Pete Souza"
+  },
+  {
+    "id": "a-new-jersey-pier-wrecked",
+    "year": 2012,
+    "title": "A New Jersey pier wrecked by Hurricane Sandy",
+    "credit": "Mark C. Olsen, US Air Force"
+  },
+  {
+    "id": "kim-jong-un-meets-donald",
+    "year": 2018,
+    "title": "Kim Jong Un meets Donald Trump in Singapore",
+    "credit": "Shealeah Craighead"
+  },
+  {
+    "id": "spacex-launches-astronauts-for-the",
+    "year": 2020,
+    "title": "SpaceX launches astronauts for the first time",
+    "credit": "Joel Kowsky, NASA"
+  }
+]

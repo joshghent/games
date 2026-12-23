@@ -35,6 +35,7 @@ describe("what year", () => {
   });
 
   it("has a file, a credit and a year on the slider for every photo", () => {
+    expect(PHOTOS.length).toBeGreaterThanOrEqual(40);
     expect(new Set(PHOTOS.map((photo) => photo.id)).size).toBe(PHOTOS.length);
     for (const photo of PHOTOS) {
       expect(existsSync(`public/photos/${photo.id}.jpg`), photo.title).toBe(true);
