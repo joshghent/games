@@ -34,6 +34,8 @@ COLOUR_BOOST = 1.25
 
 
 def fetch(row: dict) -> Path:
+    if row["file"].startswith("public/"):
+        return Path(row["file"])
     target = SOURCES / f"{row['id']}.jpg"
     if not target.exists():
         stored = row["file"].replace(" ", "_")
@@ -60,12 +62,12 @@ def load(source: Path, trim: float) -> np.ndarray:
     return np.clip(lab, 0, 255).astype(np.uint8)
 
 
-def flatten(lab: np.ndarray, colours: int, smooth: float) -> tuple[np.ndarray, np.ndarray]:
+def flatten(lab: np.ndarray, colours: int, smooth: float, fine: bool) -> tuple[np.ndarray, np.ndarray]:
     """Give every pixel one of a few colours, then round off the outlines."""
     calm = lab
-    for _ in range(3):
+    for _ in range(1 if fine else 3):
         calm = cv2.bilateralFilter(calm, 11, 34, 9)
-    calm = cv2.pyrMeanShiftFiltering(calm, 10, 18)
+    calm = cv2.pyrMeanShiftFiltering(calm, 6 if fine else 10, 10 if fine else 18)
     points = calm.reshape(-1, 3).astype(np.float32) * (0.8, 1.3, 1.3)
     points = points.astype(np.float32)
     cv2.setRNGSeed(1)
@@ -75,7 +77,7 @@ def flatten(lab: np.ndarray, colours: int, smooth: float) -> tuple[np.ndarray, n
     votes = []
     for centre in centres:
         gap = ((points - centre) ** 2).sum(axis=1).reshape(lab.shape[:2])
-        votes.append(cv2.GaussianBlur(np.exp(-gap / 220), None, smooth))
+        votes.append(cv2.GaussianBlur(np.exp(-gap / (90 if fine else 220)), None, smooth))
     return np.argmax(votes, axis=0).astype(np.int32), centres
 
 
@@ -127,14 +129,35 @@ def merge_small(index: np.ndarray, centres: np.ndarray, smallest: float) -> np.n
     raise SystemExit("shapes did not settle")
 
 
+def true_colours(lab: np.ndarray, index: np.ndarray, colours: int) -> tuple[np.ndarray, np.ndarray]:
+    """Give each shape its own colour from the painting, then share out hundreds of them."""
+    region, count = regions_of(index)
+    ids = np.arange(1, count + 1)
+    own = np.stack([ndimage.mean(lab[:, :, c], region, ids) for c in range(3)], 1).astype(np.float32)
+    cv2.setRNGSeed(1)
+    criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 60, 0.2)
+    _, nearest, centres = cv2.kmeans(own, min(colours, count), None, criteria, 5, cv2.KMEANS_PP_CENTERS)
+    return np.concatenate([[0], nearest.ravel()])[region].astype(np.int32), centres
+
+
+def palette_order(lab: np.ndarray) -> np.ndarray:
+    """Greys, then round the colour wheel, each from light to dark, so a long palette makes sense."""
+    a, b = lab[:, 1].astype(float) - 128, lab[:, 2].astype(float) - 128
+    family = np.where(np.hypot(a, b) < 9, -1, (np.degrees(np.arctan2(b, a)) % 360) // 30)
+    return np.lexsort((-lab[:, 0].astype(float), family))
+
+
 def build(row: dict, source: Path, out: Path = OUTPUT) -> dict:
     lab = load(source, float(row["trim"]))
-    index, centres = flatten(lab, int(row["colours"]), float(row["smooth"]))
+    tones = int(row["tones"] or 0)
+    index, centres = flatten(lab, tones or int(row["colours"]), float(row["smooth"]), tones > 0)
     index = merge_small(index, centres, float(row["smallest"]))
+    if tones:
+        index, _ = true_colours(lab, index, int(row["colours"]))
     used = np.unique(index)
     middle = np.array([[np.median(lab[index == c], axis=0)] for c in used], np.uint8)
     rgb = cv2.cvtColor(middle, cv2.COLOR_LAB2RGB).reshape(-1, 3)
-    order = np.argsort(-rgb.astype(int).sum(axis=1))
+    order = palette_order(middle[:, 0]) if tones else np.argsort(-rgb.astype(int).sum(axis=1))
     rank = np.zeros(index.max() + 1, np.int32)
     rank[used[order]] = np.arange(len(used))
     index, rgb = rank[index], rgb[order]

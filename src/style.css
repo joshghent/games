@@ -1005,6 +1005,23 @@ a.big-button {
   font-weight: 400;
 }
 
+.levels {
+  margin: 14px 0 2px;
+  text-align: center;
+}
+
+.levels button {
+  margin: 3px 2px;
+  padding: 10px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--shade);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .level span {
   color: #f29a00;
 }
@@ -1342,6 +1359,42 @@ a.big-button {
   font-size: 18px;
 }
 
+@media (orientation: portrait) and (max-height: 700px) {
+  .paint .win.finale {
+    padding: 6px 8px 8px;
+  }
+
+  .finale h2 {
+    font-size: 30px;
+  }
+
+  .finale .plate {
+    margin: 0 4px 3px;
+    font-size: 15px;
+  }
+
+  .finale .plate b {
+    font-size: 17px;
+  }
+
+  .finale .tally {
+    margin: 0 0 2px;
+    font-size: 13px;
+  }
+
+  .finale .tally b {
+    margin: 2px 1px;
+    padding: 3px 8px;
+  }
+
+  .finale .big-button {
+    min-height: 44px;
+    margin: 3px 2px;
+    padding: 6px 11px;
+    font-size: 15px;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 600px) {
   .paint.finished {
     flex-direction: row;
@@ -1490,6 +1543,14 @@ a.big-button {
 .swatch.on .track {
   stroke: #ffd84d;
   stroke-width: 8;
+}
+
+.many .swatch {
+  font-size: 14px;
+}
+
+.many .swatch.finished {
+  display: none;
 }
 
 .swatch.finished {

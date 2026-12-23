@@ -2,6 +2,8 @@ import { dailyFor, dayKey, dayName, streak } from "./daily";
 import { dailyId, finishedDays, finishedPictures, savedProgress } from "./progress";
 import { GALLERY, LEVELS, levelOf, pictureUrl, shareDone, type Painting } from "./sheet";
 
+const MASTER = LEVELS.length - 1;
+
 export function mountPaintList(root: HTMLElement, goHome: () => void): () => void {
   const finished = finishedPictures();
   const started = GALLERY.filter((p) => savedProgress(p.id)).sort(
@@ -23,7 +25,7 @@ export function mountPaintList(root: HTMLElement, goHome: () => void): () => voi
     const share = saved ? shareDone(painting, saved.painted) : 0;
     return `<a class="painting${done ? " done" : saved ? " started" : ""}" href="#paint/${painting.id}" aria-label="${painting.title}">
         <img src="${pictureUrl(painting)}" alt="" />
-        <span class="name">${painting.title}${painting.artist ? `<small>${painting.artist}</small>` : ""}</span>
+        <span class="name">${painting.title}${painting.artist ? `<small>${painting.artist}</small>` : ""}${levelOf(painting) === MASTER ? `<small><b>${painting.colours.length} colours</b></small>` : ""}</span>
         ${done ? '<span class="tick">✓</span>' : ""}
         ${saved ? `<span class="progress"><span style="width:${Math.round(share * 100)}%"></span></span>` : ""}
       </a>`;
@@ -31,7 +33,7 @@ export function mountPaintList(root: HTMLElement, goHome: () => void): () => voi
 
   const levels = LEVELS.map((name, level) => {
     const own = GALLERY.filter((painting) => levelOf(painting) === level);
-    return `<h2 class="level">${name} <span>${"★".repeat(level + 1)}</span></h2>
+    return `<h2 class="level" data-level="${level}">${name} <span>${"★".repeat(level + 1)}</span></h2>
       <div class="gallery">${own.map(tile).join("")}</div>`;
   });
 
@@ -53,10 +55,15 @@ export function mountPaintList(root: HTMLElement, goHome: () => void): () => voi
         </div>
       </div>
       ${started.length ? `<h2>Carry on</h2><div class="gallery">${started.map(tile).join("")}</div>` : ""}
+      <div class="levels">${LEVELS.map((name, level) => `<button data-to="${level}">${name}</button>`).join("")}</div>
       ${levels.join("")}
     </main>`;
   root.querySelector(".bar")!.addEventListener("click", (event) => {
     if ((event.target as HTMLElement).dataset.action === "home") goHome();
+  });
+  root.querySelector(".levels")!.addEventListener("click", (event) => {
+    const to = (event.target as HTMLElement).dataset.to;
+    if (to) root.querySelector(`[data-level="${to}"]`)!.scrollIntoView({ behavior: "smooth" });
   });
   return () => {};
 }

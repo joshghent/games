@@ -1,18 +1,35 @@
-id,title,artist,file,colours,smooth,smallest,trim
-great-wave,The Great Wave off Kanagawa,Katsushika Hokusai,Tsunami by hokusai 19th century.jpg,13,2,8,0.02
-red-fuji,Red Fuji,Katsushika Hokusai,Red Fuji southern wind clear morning.jpg,10,2,7,0.02
-starry-night,The Starry Night,Vincent van Gogh,Van Gogh - Starry Night - Google Art Project.jpg,14,2.2,8,0.01
-sunflowers,Sunflowers,Vincent van Gogh,Vincent Willem van Gogh 127.jpg,14,2.4,9,0.01
-almond-blossom,Almond Blossom,Vincent van Gogh,Vincent van Gogh - Almond blossom - Google Art Project.jpg,14,2,8,0.01
-cafe-terrace,Café Terrace at Night,Vincent van Gogh,Vincent Willem van Gogh - Cafe Terrace at Night (Yorck).jpg,16,2,8,0.01
-bedroom-in-arles,The Bedroom,Vincent van Gogh,Vincent van Gogh - De slaapkamer - Google Art Project.jpg,14,2.4,9,0.01
-irises,Irises,Vincent van Gogh,Irises-Vincent van Gogh.jpg,14,2.2,8,0.01
-pearl-earring,Girl with a Pearl Earring,Johannes Vermeer,1665 Girl with a Pearl Earring.jpg,16,2,7,0.01
-milkmaid,The Milkmaid,Johannes Vermeer,Johannes Vermeer - Het melkmeisje - Google Art Project.jpg,16,2.2,8,0.01
-mona-lisa,Mona Lisa,Leonardo da Vinci,"Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg",16,2,7,0.02
-the-scream,The Scream,Edvard Munch,"Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg",15,2.4,8,0.03
-the-kiss,The Kiss,Gustav Klimt,The Kiss - Gustav Klimt - Google Cultural Institute.jpg,14,2.2,8,0.01
-grande-jatte,A Sunday on La Grande Jatte,Georges Seurat,"A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg",15,2.4,8,0.03
-wanderer,Wanderer above the Sea of Fog,Caspar David Friedrich,Caspar David Friedrich - Wanderer above the sea of fog.jpg,14,2.4,9,0.01
-american-gothic,American Gothic,Grant Wood,Grant Wood - American Gothic - Google Art Project.jpg,16,2,7,0.01
-sleeping-gypsy,The Sleeping Gypsy,Henri Rousseau,La Bohémienne endormie.jpg,15,2.2,8,0.01
+id,title,artist,file,colours,smooth,smallest,trim,tones
+great-wave,The Great Wave off Kanagawa,Katsushika Hokusai,Tsunami by hokusai 19th century.jpg,13,2,8,0.02,
+red-fuji,Red Fuji,Katsushika Hokusai,Red Fuji southern wind clear morning.jpg,10,2,7,0.02,
+starry-night,The Starry Night,Vincent van Gogh,Van Gogh - Starry Night - Google Art Project.jpg,14,2.2,8,0.01,
+sunflowers,Sunflowers,Vincent van Gogh,Vincent Willem van Gogh 127.jpg,14,2.4,9,0.01,
+almond-blossom,Almond Blossom,Vincent van Gogh,Vincent van Gogh - Almond blossom - Google Art Project.jpg,14,2,8,0.01,
+cafe-terrace,Café Terrace at Night,Vincent van Gogh,Vincent Willem van Gogh - Cafe Terrace at Night (Yorck).jpg,16,2,8,0.01,
+bedroom-in-arles,The Bedroom,Vincent van Gogh,Vincent van Gogh - De slaapkamer - Google Art Project.jpg,14,2.4,9,0.01,
+irises,Irises,Vincent van Gogh,Irises-Vincent van Gogh.jpg,14,2.2,8,0.01,
+pearl-earring,Girl with a Pearl Earring,Johannes Vermeer,1665 Girl with a Pearl Earring.jpg,16,2,7,0.01,
+milkmaid,The Milkmaid,Johannes Vermeer,Johannes Vermeer - Het melkmeisje - Google Art Project.jpg,16,2.2,8,0.01,
+mona-lisa,Mona Lisa,Leonardo da Vinci,"Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg",16,2,7,0.02,
+the-scream,The Scream,Edvard Munch,"Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg",15,2.4,8,0.03,
+the-kiss,The Kiss,Gustav Klimt,The Kiss - Gustav Klimt - Google Cultural Institute.jpg,14,2.2,8,0.01,
+grande-jatte,A Sunday on La Grande Jatte,Georges Seurat,"A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg",15,2.4,8,0.03,
+wanderer,Wanderer above the Sea of Fog,Caspar David Friedrich,Caspar David Friedrich - Wanderer above the sea of fog.jpg,14,2.4,9,0.01,
+american-gothic,American Gothic,Grant Wood,Grant Wood - American Gothic - Google Art Project.jpg,16,2,7,0.01,
+sleeping-gypsy,The Sleeping Gypsy,Henri Rousseau,La Bohémienne endormie.jpg,15,2.2,8,0.01,
+redon-vase,Vase of Flowers,Odilon Redon,public/pictures/met-437382.jpg,110,1.4,5,0.02,40
+farm-in-brittany,A Farm in Brittany,Paul Gauguin,public/pictures/met-436448.jpg,120,1.4,5.5,0.02,44
+woodpeckers,Ivory-billed Woodpeckers,Joseph Bartholomew Kidd,public/pictures/met-11332.jpg,120,1.4,5,0.02,40
+at-the-seaside,At the Seaside,William Merritt Chase,public/pictures/met-10464.jpg,130,1.4,5,0.02,44
+turner-venice,Venice,J. M. W. Turner,public/pictures/met-437853.jpg,140,1.4,5,0.02,48
+dutch-bouquet,Bouquet of Flowers in a Roemer,Ambrosius Bosschaert,public/pictures/met-922227.jpg,200,1.3,5,0.03,56
+van-gogh-bouquet,Bouquet of Flowers in a Vase,Vincent van Gogh,public/pictures/met-436525.jpg,260,1.3,5,0.02,56
+peacocks,Peacocks,Melchior d'Hondecoeter,public/pictures/met-436671.jpg,240,1.3,5,0.02,60
+greenhouse,Side of a Greenhouse,George Cochran Lambdin,public/pictures/met-11393.jpg,200,1.3,5,0.02,50
+moulin-huet,Hills at Moulin Huet,Auguste Renoir,public/pictures/met-437431.jpg,220,1.3,5,0.02,56
+summer-flowers,Summer Flowers,Henri Fantin-Latour,public/pictures/met-438031.jpg,200,1.3,5,0.02,50
+impression-sunrise,"Impression, Sunrise",Claude Monet,"Monet - Impression, Sunrise.jpg",100,1.5,5.5,0.01,36
+hunters-in-the-snow,Hunters in the Snow,Pieter Bruegel the Elder,Pieter Bruegel the Elder - Hunters in the Snow (Winter) - Google Art Project.jpg,260,1.2,4.5,0.01,60
+tower-of-babel,The Tower of Babel,Pieter Bruegel the Elder,Pieter Bruegel the Elder - The Tower of Babel (Vienna) - Google Art Project - edited.jpg,300,1.2,4.5,0.01,64
+boating-party,Luncheon of the Boating Party,Auguste Renoir,Pierre-Auguste Renoir - Luncheon of the Boating Party - Google Art Project.jpg,300,1.2,4.5,0.01,64
+wheat-field,Wheat Field with Cypresses,Vincent van Gogh,Wheat-Field-with-Cypresses-(1889)-Vincent-van-Gogh-Met.jpg,220,1.3,5,0.01,50
+parasol,Woman with a Parasol,Claude Monet,Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg,200,1.4,5,0.01,44

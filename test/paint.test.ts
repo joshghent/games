@@ -15,7 +15,7 @@ import {
   GALLERY,
   biggestLeft,
   colourDone,
-  colourProgress,
+  progressOf,
   isDone,
   nextColour,
   isSpeck,
@@ -62,13 +62,13 @@ describe("paint by numbers", () => {
   it("never asks for specks that are too small to paint", () => {
     const specks: Painting = { ...tiny, regions: [...tiny.regions, [1, 0, 0, 0]] };
     expect(isDone(specks, [true, true, true, false])).toBe(true);
-    expect(colourProgress(specks, [false, false, false, false], 1)).toEqual({ done: 0, total: 1 });
+    expect(progressOf(specks, [false, false, false, false])[1]).toEqual({ done: 0, total: 1 });
     expect(shareDone(specks, [0, 3])).toBeCloseTo(1 / 3);
   });
 
   it("tracks each colour and the whole picture", () => {
     const painted = [true, false, false];
-    expect(colourProgress(tiny, painted, 0)).toEqual({ done: 1, total: 2 });
+    expect(progressOf(tiny, painted)[0]).toEqual({ done: 1, total: 2 });
     expect(colourDone(tiny, painted, 0)).toBe(false);
     expect(nextColour(tiny, [true, true, false], 1)).toBe(0);
     expect(isDone(tiny, [true, true, true])).toBe(true);
@@ -101,18 +101,21 @@ describe("paint by numbers", () => {
   });
 
   it("keeps every shape big enough to tap", () => {
-    for (const { id, regions, colours } of GALLERY.concat(DAILY)) {
+    for (const painting of GALLERY.concat(DAILY)) {
+      const { id, regions, colours } = painting;
+      const master = levelOf(painting) === 4;
       const radii = regions.filter((region) => !isSpeck(region)).map(([, , , radius]) => radius);
       expect(radii.length, id).toBeGreaterThan(30);
-      expect(colours.length, id).toBeLessThanOrEqual(20);
-      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(7);
+      if (master) expect(colours.length, id).toBeGreaterThanOrEqual(100);
+      else expect(colours.length, id).toBeLessThanOrEqual(20);
+      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(master ? 5 : 7);
     }
   });
 
   it("lists the gallery from easy to hard, with something at every level", () => {
     const levels = GALLERY.map(levelOf);
     expect(levels).toEqual(levels.slice().sort());
-    expect([...new Set(levels)]).toEqual([0, 1, 2, 3]);
+    expect([...new Set(levels)]).toEqual([0, 1, 2, 3, 4]);
   });
 });
 
