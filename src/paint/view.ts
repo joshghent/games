@@ -1,36 +1,59 @@
 import {
-  PAINTINGS,
+  FIRST_REGION,
+  GALLERY,
   biggestLeft,
   colourDone,
   colourProgress,
-  decodeRuns,
   isDone,
   nextColour,
+  unpackRows,
   type Painting,
 } from "./sheet";
+import { dailyFor, dayKey, dayName, isOpen } from "./daily";
+import {
+  dailyId,
+  finishDay,
+  finishPicture,
+  finishedDays,
+  finishedPictures,
+  forget,
+  saveProgress,
+  savedProgress,
+} from "./progress";
 import { load, save } from "../storage";
-import { play } from "../sound";
+import { play, playTone } from "../sound";
 
-interface Saved {
-  painted: number[];
-  updated: number;
+/** One picture to paint, from the gallery or from the calendar. */
+interface Job {
+  painting: Painting;
+  saveId: string;
+  note: string;
+  finished: boolean;
+  finish: () => void;
+  moreLabel: string;
 }
 
-const FINISHED_KEY = "paintFinished";
 const UNPAINTED = [255, 255, 255];
-const HIGHLIGHT = [208, 214, 224];
-const LINE = [150, 160, 174];
-const SMALLEST_NUMBER = 9;
+const INK = [43, 37, 64];
+const CHECK_LIGHT = [255, 255, 255];
+const CHECK_DARK = [196, 203, 214];
+const CHECK_SIZE = 8;
+const SMALLEST_NUMBER = 8;
 const LARGEST_NUMBER = 30;
-const MOST_ZOOM = 8;
+const MOST_ZOOM = 6;
 const ZOOM_STEP = 1.6;
-const FIND_SIZE = 28;
+const FIND_SIZE = 40;
 const FIND_PULSE_MS = 1400;
+const POUR_MS = 420;
+const HOLD_MS = 420;
+const MOVE_SLOP = 8;
+const FINGER = 12;
+const ZOOM_ROOM = 58;
+const HINT_MS = 3500;
+const HELD_KEY = "paintHeld";
 const RING = 2 * Math.PI * 22;
 const FONT = "-apple-system, Helvetica, Arial, sans-serif";
 
-const saveKey = (id: string) => "paintSheet:" + id;
-const finishedIds = () => load<string[]>(FINISHED_KEY, []);
 const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
 
 function rgbOf(hex: string) {
@@ -43,62 +66,65 @@ const isDark = (hex: string) => {
   return r * 0.299 + g * 0.587 + b * 0.114 < 140;
 };
 
-function savedProgress(id: string) {
-  return load<Saved | null>(saveKey(id), null);
-}
+const pack = ([r, g, b]: number[]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 
-export function mountPaintList(root: HTMLElement, goHome: () => void): () => void {
-  const finished = finishedIds();
-  const started = PAINTINGS.filter((p) => savedProgress(p.id)).sort(
-    (a, b) => savedProgress(b.id)!.updated - savedProgress(a.id)!.updated,
-  );
-  const tile = (painting: Painting) => {
-    const saved = savedProgress(painting.id);
-    const done = finished.indexOf(painting.id) >= 0 && !saved;
-    const share = saved ? saved.painted.length / painting.regions.length : 0;
-    return `<a class="painting${done ? " done" : saved ? " started" : ""}" href="#paint/${painting.id}">
-        <img src="paintings/${painting.id}.jpg" alt="" />
-        ${done ? '<span class="tick">✓</span>' : ""}
-        ${saved ? `<span class="progress"><span style="width:${Math.round(share * 100)}%"></span></span>` : ""}
-      </a>`;
-  };
-
-  root.innerHTML = `
-    <div class="bar"><button data-action="home">‹ Home</button></div>
-    <main class="pictures paintings">
-      ${started.length ? `<h2>Carry on</h2><div class="gallery">${started.map(tile).join("")}</div>` : ""}
-      <h2>Pictures</h2>
-      <div class="gallery">${PAINTINGS.map(tile).join("")}</div>
-    </main>`;
-  root.querySelector(".bar")!.addEventListener("click", (event) => {
-    if ((event.target as HTMLElement).dataset.action === "home") goHome();
-  });
-  return () => {};
-}
-
-export function mountPaint(root: HTMLElement, id: string, goBack: () => void, goHome: () => void) {
-  const painting = PAINTINGS.filter((p) => p.id === id)[0];
+export function mountGalleryPaint(
+  root: HTMLElement,
+  id: string,
+  goBack: () => void,
+  goHome: () => void,
+) {
+  const painting = GALLERY.filter((p) => p.id === id)[0];
   if (!painting) {
     goBack();
     return () => {};
   }
+  const job = {
+    painting,
+    saveId: id,
+    note: "",
+    finished: finishedPictures().indexOf(id) >= 0,
+    finish: () => finishPicture(id),
+    moreLabel: "More pictures",
+  };
+  return mountPaint(root, job, goBack, goHome);
+}
+
+export function mountDailyPaint(
+  root: HTMLElement,
+  day: string,
+  goBack: () => void,
+  goHome: () => void,
+) {
+  if (!isOpen(day, dayKey(new Date()))) {
+    goBack();
+    return () => {};
+  }
+  const job = {
+    painting: dailyFor(day),
+    saveId: dailyId(day),
+    note: dayName(day),
+    finished: finishedDays().indexOf(day) >= 0,
+    finish: () => finishDay(day),
+    moreLabel: "Calendar",
+  };
+  return mountPaint(root, job, goBack, goHome);
+}
+
+function mountPaint(root: HTMLElement, job: Job, goBack: () => void, goHome: () => void) {
+  const { painting } = job;
   let stopped = false;
   let stop = () => {};
   root.innerHTML = `<div class="bar"><button data-action="back">‹ Back</button></div>`;
   root.querySelector(".bar")!.addEventListener("click", (event) => {
     if ((event.target as HTMLElement).dataset.action === "back") goBack();
   });
-  fetch(`paintings/${id}.bin`)
+  fetch(`cartoons/${painting.id}.bin`)
     .then((response) => response.arrayBuffer())
     .then((buffer) => {
       if (stopped) return;
-      stop = startPainting(
-        root,
-        painting,
-        decodeRuns(buffer, painting.width * painting.height),
-        goBack,
-        goHome,
-      );
+      const sheet = unpackRows(buffer, painting.width, painting.height);
+      stop = startPainting(root, job, sheet, goBack, goHome);
     });
   return () => {
     stopped = true;
@@ -108,14 +134,15 @@ export function mountPaint(root: HTMLElement, id: string, goBack: () => void, go
 
 function startPainting(
   root: HTMLElement,
-  painting: Painting,
-  regionOf: Uint16Array,
+  job: Job,
+  regionOf: Uint8Array,
   goBack: () => void,
   goHome: () => void,
 ) {
+  const { painting } = job;
   const { width, height, colours, regions } = painting;
-  const saved = savedProgress(painting.id);
-  let painted = regions.map(() => false);
+  const saved = savedProgress(job.saveId);
+  let painted = regions.map(() => job.finished && !saved);
   if (saved) saved.painted.forEach((i) => (painted[i] = true));
   let selected = nextColour(painting, painted);
   let zoom = 1;
@@ -123,15 +150,20 @@ function startPainting(
   let fit = 1;
   let viewWidth = 0;
   let viewHeight = 0;
+  let footRoom = 0;
   let confirmTimer = 0;
+  let holdTimer = 0;
+  let hintTimer = 0;
   let frame = 0;
   let found = { region: -1, until: 0 };
+  let pour: { x: number; y: number; reach: number; start: number } | null = null;
   let press: {
     x: number;
     y: number;
     pan: { x: number; y: number };
-    painting: boolean;
+    sweeping: boolean;
     moved: boolean;
+    held: boolean;
   } | null = null;
   let pinch: { distance: number; zoom: number; point: { x: number; y: number } } | null = null;
 
@@ -141,17 +173,22 @@ function startPainting(
         <button data-action="back">‹ Back</button>
         <span>
           <button data-action="find">Find</button>
-          <button data-action="zoom-out" aria-label="Zoom out">−</button>
-          <button data-action="zoom-in" aria-label="Zoom in">+</button>
           <button data-action="restart">Start again</button>
         </span>
       </div>
-      <div class="easel"><canvas class="art"></canvas></div>
+      <div class="easel">
+        <canvas class="art"></canvas>
+        <p class="hint" hidden>Hold a shape to pick its colour</p>
+        <div class="zoom">
+          <button data-action="zoom-out" aria-label="Zoom out">−</button>
+          <button data-action="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
       <div class="palette">
         ${colours
           .map(
             (colour, i) => `
-          <button class="swatch${isDark(colour) ? " dark" : ""}" data-colour="${i}">
+          <button class="swatch${isDark(colour) ? " dark" : ""}" data-colour="${i}" data-sound="none" aria-label="Colour ${i + 1}">
             <svg viewBox="0 0 52 52" aria-hidden="true">
               <circle cx="26" cy="26" r="22" class="track" />
               <circle cx="26" cy="26" r="22" class="done" stroke-dasharray="0 ${RING}" transform="rotate(-90 26 26)" />
@@ -164,9 +201,10 @@ function startPainting(
       </div>
       <div class="win bottom" hidden>
         <h2>Well done!</h2>
-        <p>${painting.title}${painting.artist ? `, by ${painting.artist}` : ""}</p>
+        <p>${painting.title}${job.note ? ` · ${job.note}` : ""}</p>
         <span>
-          <button class="big-button" data-action="more">More pictures</button>
+          <button class="big-button" data-action="more">${job.moreLabel}</button>
+          <button class="big-button" data-action="restart">Paint again</button>
           <button class="big-button" data-action="home">Home</button>
         </span>
       </div>
@@ -177,48 +215,75 @@ function startPainting(
   const context = canvas.getContext("2d")!;
   const palette = root.querySelector(".palette") as HTMLElement;
   const swatches = Array.from(root.querySelectorAll<HTMLElement>(".swatch"));
-  const restartButton = root.querySelector('[data-action="restart"]') as HTMLButtonElement;
+  const restartButton = root.querySelector('.bar [data-action="restart"]') as HTMLButtonElement;
+  const findButton = root.querySelector('[data-action="find"]') as HTMLButtonElement;
+  const zoomOutButton = root.querySelector('[data-action="zoom-out"]') as HTMLButtonElement;
+  const zoomInButton = root.querySelector('[data-action="zoom-in"]') as HTMLButtonElement;
+  const zoomBox = root.querySelector(".zoom") as HTMLElement;
+  const hint = root.querySelector(".hint") as HTMLElement;
   const winPanel = root.querySelector(".win") as HTMLElement;
   const sheet = document.createElement("canvas");
   sheet.width = width;
   sheet.height = height;
   const sheetContext = sheet.getContext("2d")!;
-  const pixels = sheetContext.createImageData(width, height);
-  const fills = colours.map(rgbOf);
-  const edge = new Uint8Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    const x = i % width;
-    if (x < width - 1 && regionOf[i + 1] !== regionOf[i]) edge[i] = 1;
-    if (i + width < width * height && regionOf[i + width] !== regionOf[i]) edge[i] = 1;
+  const before = document.createElement("canvas");
+  before.width = width;
+  before.height = height;
+  const image = sheetContext.createImageData(width, height);
+  const pixels = new Uint32Array(image.data.buffer);
+  const flat = new Uint32Array(width * height);
+  const fills = colours.map((colour) => pack(rgbOf(colour)));
+  const borders: number[] = [];
+  for (let y = 1; y < height - 1; y++) {
+    for (let i = y * width + 1; i < (y + 1) * width - 1; i++) {
+      const own = regionOf[i];
+      if (
+        regionOf[i + 1] !== own ||
+        regionOf[i - 1] !== own ||
+        regionOf[i + width] !== own ||
+        regionOf[i - width] !== own
+      ) {
+        borders.push(i);
+      }
+    }
   }
 
   function paintSheet() {
-    const data = pixels.data;
-    for (let i = 0; i < width * height; i++) {
-      const region = regionOf[i];
-      let rgb = painted[region]
-        ? fills[regions[region][0]]
-        : regions[region][0] === selected
-          ? HIGHLIGHT
-          : UNPAINTED;
-      if (edge[i]) {
-        const right = i % width < width - 1 ? regionOf[i + 1] : region;
-        const below = i + width < width * height ? regionOf[i + width] : region;
-        if (!painted[region] || !painted[right] || !painted[below]) rgb = LINE;
+    const plain = pack(UNPAINTED);
+    const checks = [pack(CHECK_LIGHT), pack(CHECK_DARK)];
+    const cell = Math.max(4, Math.round(CHECK_SIZE / fit));
+    const colourOf = [pack(INK), plain].concat(
+      regions.map(([colour], i) => (painted[i] ? fills[colour] : colour === selected ? 0 : plain)),
+    );
+    for (let y = 0, i = 0; y < height; y++) {
+      const odd = Math.floor(y / cell);
+      for (let x = 0; x < width; x++, i++) {
+        flat[i] = colourOf[regionOf[i]] || checks[(odd + Math.floor(x / cell)) & 1];
       }
-      data[i * 4] = rgb[0];
-      data[i * 4 + 1] = rgb[1];
-      data[i * 4 + 2] = rgb[2];
-      data[i * 4 + 3] = 255;
     }
-    sheetContext.putImageData(pixels, 0, 0);
+    pixels.set(flat);
+    for (const i of borders) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      for (let row = i - width; row <= i + width; row += width) {
+        for (let at = row - 1; at <= row + 1; at++) {
+          r += flat[at] & 255;
+          g += (flat[at] >> 8) & 255;
+          b += (flat[at] >> 16) & 255;
+        }
+      }
+      pixels[i] = pack([Math.round(r / 9), Math.round(g / 9), Math.round(b / 9)]);
+    }
+    sheetContext.putImageData(image, 0, 0);
   }
 
   const scale = () => fit * zoom;
-  const origin = () => ({
-    x: (viewWidth - width * fit) / 2 + pan.x,
-    y: (viewHeight - height * fit) / 2 + pan.y,
+  const corner = () => ({
+    x: (viewWidth - width * fit) / 2,
+    y: (viewHeight - footRoom - height * fit) / 2,
   });
+  const origin = () => ({ x: corner().x + pan.x, y: corner().y + pan.y });
 
   function toSheet(clientX: number, clientY: number) {
     const rect = canvas.getBoundingClientRect();
@@ -240,7 +305,7 @@ function startPainting(
     const point = toSheet(clientX, clientY);
     zoom = Math.max(1, Math.min(MOST_ZOOM, next));
     const rect = canvas.getBoundingClientRect();
-    const base = { x: (viewWidth - width * fit) / 2, y: (viewHeight - height * fit) / 2 };
+    const base = corner();
     pan.x = clientX - rect.left - base.x - point.x * scale();
     pan.y = clientY - rect.top - base.y - point.y * scale();
     clampPan();
@@ -256,15 +321,30 @@ function startPainting(
     cancelAnimationFrame(frame);
     const ratio = pixelRatio();
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.fillStyle = "#e9e4d8";
+    context.fillStyle = "#ffe9cc";
     context.fillRect(0, 0, viewWidth, viewHeight);
     const o = origin();
     const s = scale();
     context.imageSmoothingEnabled = true;
-    context.drawImage(sheet, o.x, o.y, width * s, height * s);
-    context.strokeStyle = "rgba(0, 0, 0, 0.25)";
-    context.lineWidth = 1;
+    const now = performance.now();
+    const poured = pour ? Math.min(1, (now - pour.start) / POUR_MS) : 1;
+    if (pour && poured < 1) {
+      context.drawImage(before, o.x, o.y, width * s, height * s);
+      context.save();
+      context.beginPath();
+      const reach = pour.reach * poured * poured * s;
+      context.arc(o.x + pour.x * s, o.y + pour.y * s, reach, 0, Math.PI * 2);
+      context.clip();
+      context.drawImage(sheet, o.x, o.y, width * s, height * s);
+      context.restore();
+    } else {
+      pour = null;
+      context.drawImage(sheet, o.x, o.y, width * s, height * s);
+    }
+    context.strokeStyle = "#2b2540";
+    context.lineWidth = 3;
     context.strokeRect(o.x, o.y, width * s, height * s);
+    context.lineJoin = "round";
     context.textAlign = "center";
     context.textBaseline = "middle";
     regions.forEach(([colour, x, y, radius], i) => {
@@ -276,10 +356,14 @@ function startPainting(
       if (sx < -20 || sy < -20 || sx > viewWidth + 20 || sy > viewHeight + 20) return;
       const mine = colour === selected;
       context.font = `${mine ? 800 : 600} ${Math.round(size)}px ${FONT}`;
+      if (mine) {
+        context.strokeStyle = "#fff";
+        context.lineWidth = Math.max(4, size * 0.3);
+        context.strokeText(String(colour + 1), sx, sy + 1);
+      }
       context.fillStyle = mine ? "#14233f" : "#6b7585";
       context.fillText(String(colour + 1), sx, sy + 1);
     });
-    const now = performance.now();
     if (found.region >= 0 && now < found.until) {
       const [, x, y, radius] = regions[found.region];
       const grow = 1 - (found.until - now) / FIND_PULSE_MS;
@@ -295,7 +379,11 @@ function startPainting(
       context.strokeStyle = `rgba(200, 85, 61, ${1 - grow})`;
       context.stroke();
       frame = requestAnimationFrame(draw);
+    } else if (pour) {
+      frame = requestAnimationFrame(draw);
     }
+    zoomOutButton.disabled = zoom <= 1;
+    zoomInButton.disabled = zoom >= MOST_ZOOM;
   }
 
   function showPalette() {
@@ -309,8 +397,14 @@ function startPainting(
       swatch.classList.toggle("finished", finished);
       swatch.classList.toggle("on", i === selected);
     });
-    palette.hidden = done;
-    winPanel.hidden = !done;
+    if (winPanel.hidden === done) {
+      palette.hidden = done;
+      winPanel.hidden = !done;
+      zoomBox.hidden = done;
+      restartButton.hidden = done;
+      findButton.hidden = done;
+      resize();
+    }
     const current = swatches[selected];
     if (current) {
       const box = palette.getBoundingClientRect();
@@ -327,29 +421,34 @@ function startPainting(
     showPalette();
   }
 
+  /** Fits the picture beside the zoom buttons if there is room, or else above them. */
+  function fitPicture() {
+    const fitInto = (tall: number) => Math.min((viewWidth - 16) / width, (tall - 16) / height);
+    fit = fitInto(viewHeight);
+    const beside = (viewWidth - width * fit) / 2 > ZOOM_ROOM * 2;
+    footRoom = beside || zoomBox.hidden ? 0 : ZOOM_ROOM;
+    fit = fitInto(viewHeight - footRoom);
+  }
+
   function resize() {
     viewWidth = easel.clientWidth;
+    const each = Math.floor((viewWidth - 12) / colours.length) - 4;
+    palette.style.setProperty("--swatch", Math.max(42, Math.min(56, each)) + "px");
     viewHeight = easel.clientHeight;
     const ratio = pixelRatio();
     canvas.width = viewWidth * ratio;
     canvas.height = viewHeight * ratio;
     canvas.style.width = viewWidth + "px";
     canvas.style.height = viewHeight + "px";
-    fit = Math.min((viewWidth * 0.96) / width, (viewHeight * 0.96) / height);
+    fitPicture();
+    paintSheet();
     clampPan();
     draw();
   }
 
-  function persist() {
-    const list: number[] = [];
-    painted.forEach((done, i) => done && list.push(i));
-    save(saveKey(painting.id), { painted: list, updated: Date.now() });
-  }
-
   function finished() {
-    localStorage.removeItem(saveKey(painting.id));
-    const ids = finishedIds();
-    if (ids.indexOf(painting.id) < 0) save(FINISHED_KEY, ids.concat(painting.id));
+    forget(job.saveId);
+    job.finish();
     save("paintCount", load("paintCount", 0) + 1);
     zoom = 1;
     pan = { x: 0, y: 0 };
@@ -364,25 +463,86 @@ function startPainting(
     swatch.classList.add("shake");
   }
 
+  const isMine = (region: number) =>
+    region >= 0 && !painted[region] && regions[region][0] === selected;
+
+  /** The shape under a finger, favouring one that can be painted when a line or its edge is hit. */
   function regionAt(clientX: number, clientY: number) {
     const { x, y } = toSheet(clientX, clientY);
-    if (x < 0 || y < 0 || x >= width || y >= height) return -1;
-    return regionOf[Math.floor(y) * width + Math.floor(x)];
+    const at = (px: number, py: number) =>
+      px < 0 || py < 0 || px >= width || py >= height
+        ? -1
+        : regionOf[Math.floor(py) * width + Math.floor(px)] - FIRST_REGION;
+    const exact = at(x, y);
+    if (isMine(exact)) return exact;
+    let nearest = exact;
+    for (let reach = FINGER / 3; reach <= FINGER; reach += FINGER / 3) {
+      for (let turn = 0; turn < 8; turn++) {
+        const angle = (turn * Math.PI) / 4;
+        const near = at(
+          x + (Math.cos(angle) * reach) / scale(),
+          y + (Math.sin(angle) * reach) / scale(),
+        );
+        if (isMine(near)) return near;
+        if (nearest < 0) nearest = near;
+      }
+    }
+    return nearest;
+  }
+
+  function showHint() {
+    if (load(HELD_KEY, false)) return;
+    clearTimeout(hintTimer);
+    hint.hidden = false;
+    hintTimer = window.setTimeout(() => (hint.hidden = true), HINT_MS);
   }
 
   function paintAt(clientX: number, clientY: number, quiet: boolean) {
     const region = regionAt(clientX, clientY);
     if (region < 0 || painted[region]) return;
-    if (regions[region][0] !== selected) {
-      if (!quiet) shakeSwatch();
+    if (!isMine(region)) {
+      if (quiet) return;
+      shakeSwatch();
+      playTone("nope");
+      showHint();
       return;
     }
+    before.getContext("2d")!.drawImage(sheet, 0, 0);
+    const { x, y } = toSheet(clientX, clientY);
+    const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+    pour = { x, y, reach, start: performance.now() };
     painted = painted.slice();
     painted[region] = true;
     play("paint_fill");
     if (colourDone(painting, painted, selected)) selected = nextColour(painting, painted, selected);
     if (isDone(painting, painted)) finished();
-    else persist();
+    else saveProgress(job.saveId, painted);
+    render();
+  }
+
+  function choose(colour: number) {
+    if (colour === selected || colourDone(painting, painted, colour)) return;
+    selected = colour;
+    playTone("pick");
+    render();
+  }
+
+  function hold() {
+    if (!press || press.moved) return;
+    const region = regionAt(press.x, press.y);
+    if (region < 0 || painted[region] || isMine(region)) return;
+    press.held = true;
+    choose(regions[region][0]);
+    found = { region, until: performance.now() + FIND_PULSE_MS / 2 };
+    save(HELD_KEY, true);
+    hint.hidden = true;
+    draw();
+  }
+
+  function restart() {
+    painted = regions.map(() => false);
+    selected = nextColour(painting, painted);
+    forget(job.saveId);
     render();
   }
 
@@ -392,7 +552,7 @@ function startPainting(
     if (region < 0) return;
     const [, x, y, radius] = regions[region];
     zoom = Math.max(zoom, Math.min(MOST_ZOOM, FIND_SIZE / (radius * fit)));
-    const base = { x: (viewWidth - width * fit) / 2, y: (viewHeight - height * fit) / 2 };
+    const base = corner();
     pan.x = viewWidth / 2 - base.x - (x + 0.5) * scale();
     pan.y = viewHeight / 2 - base.y - (y + 0.5) * scale();
     clampPan();
@@ -402,20 +562,23 @@ function startPainting(
 
   function pressStart(clientX: number, clientY: number) {
     if (isDone(painting, painted)) return;
-    const region = regionAt(clientX, clientY);
-    const onMine = region >= 0 && !painted[region] && regions[region][0] === selected;
-    press = { x: clientX, y: clientY, pan: { ...pan }, painting: onMine, moved: false };
-    if (onMine) paintAt(clientX, clientY, true);
+    const sweeping = zoom === 1 && isMine(regionAt(clientX, clientY));
+    press = { x: clientX, y: clientY, pan: { ...pan }, sweeping, moved: false, held: false };
+    clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(hold, HOLD_MS);
   }
 
   function pressMove(clientX: number, clientY: number) {
-    if (!press) return;
-    if (Math.abs(clientX - press.x) + Math.abs(clientY - press.y) > 8) press.moved = true;
-    if (press.painting) {
-      paintAt(clientX, clientY, true);
-      return;
+    if (!press || press.held) return;
+    if (!press.moved) {
+      if (Math.hypot(clientX - press.x, clientY - press.y) <= MOVE_SLOP) return;
+      press.moved = true;
+      clearTimeout(holdTimer);
+      if (press.sweeping) paintAt(press.x, press.y, true);
     }
-    if (zoom > 1) {
+    if (press.sweeping) {
+      paintAt(clientX, clientY, true);
+    } else if (zoom > 1) {
       pan.x = press.pan.x + clientX - press.x;
       pan.y = press.pan.y + clientY - press.y;
       clampPan();
@@ -426,12 +589,18 @@ function startPainting(
   function pressEnd() {
     const current = press;
     press = null;
-    if (current && !current.painting && !current.moved) paintAt(current.x, current.y, false);
+    clearTimeout(holdTimer);
+    if (current && !current.moved && !current.held) paintAt(current.x, current.y, false);
+  }
+
+  function pressCancel() {
+    press = null;
+    clearTimeout(holdTimer);
   }
 
   function startPinch(touches: TouchList) {
     const [a, b] = [touches[0], touches[1]];
-    press = null;
+    pressCancel();
     pinch = {
       distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
       zoom,
@@ -445,7 +614,7 @@ function startPainting(
     const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
     zoom = Math.max(1, Math.min(MOST_ZOOM, (pinch.zoom * distance) / pinch.distance));
     const rect = canvas.getBoundingClientRect();
-    const base = { x: (viewWidth - width * fit) / 2, y: (viewHeight - height * fit) / 2 };
+    const base = corner();
     pan.x = (a.clientX + b.clientX) / 2 - rect.left - base.x - pinch.point.x * scale();
     pan.y = (a.clientY + b.clientY) / 2 - rect.top - base.y - pinch.point.y * scale();
     clampPan();
@@ -474,15 +643,14 @@ function startPainting(
     },
     { passive: false },
   );
-  const touchEnd = (event: TouchEvent) => {
-    if (pinch) {
-      if (event.touches.length === 0) pinch = null;
-      return;
-    }
-    pressEnd();
-  };
-  canvas.addEventListener("touchend", touchEnd);
-  canvas.addEventListener("touchcancel", touchEnd);
+  canvas.addEventListener("touchend", (event) => {
+    if (!pinch) return pressEnd();
+    if (event.touches.length === 0) pinch = null;
+  });
+  canvas.addEventListener("touchcancel", () => {
+    pinch = null;
+    pressCancel();
+  });
   canvas.addEventListener("mousedown", (event) => pressStart(event.clientX, event.clientY));
   const mouseMove = (event: MouseEvent) => pressMove(event.clientX, event.clientY);
   window.addEventListener("mousemove", mouseMove);
@@ -499,19 +667,19 @@ function startPainting(
   palette.addEventListener("click", (event) => {
     const swatch = (event.target as HTMLElement).closest(".swatch") as HTMLElement | null;
     if (!swatch) return;
-    const colour = Number(swatch.dataset.colour);
-    if (colourDone(painting, painted, colour)) return;
-    selected = colour;
-    render();
+    choose(Number(swatch.dataset.colour));
+  });
+  zoomBox.addEventListener("click", (event) => {
+    const action = (event.target as HTMLElement).dataset.action;
+    if (action === "zoom-in") zoomByButton(ZOOM_STEP);
+    if (action === "zoom-out") zoomByButton(1 / ZOOM_STEP);
   });
   root.querySelector(".bar")!.addEventListener("click", (event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "back") goBack();
     if (action === "find") find();
-    if (action === "zoom-in") zoomByButton(ZOOM_STEP);
-    if (action === "zoom-out") zoomByButton(1 / ZOOM_STEP);
     if (action === "restart") {
-      if (!confirmTimer && !isDone(painting, painted)) {
+      if (!confirmTimer) {
         restartButton.textContent = "Tap again";
         confirmTimer = window.setTimeout(() => {
           confirmTimer = 0;
@@ -522,25 +690,26 @@ function startPainting(
       clearTimeout(confirmTimer);
       confirmTimer = 0;
       restartButton.textContent = "Start again";
-      painted = regions.map(() => false);
-      selected = nextColour(painting, painted);
-      localStorage.removeItem(saveKey(painting.id));
-      render();
+      restart();
     }
   });
   winPanel.addEventListener("click", (event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "more") goBack();
+    if (action === "restart") restart();
     if (action === "home") goHome();
   });
 
   window.addEventListener("resize", resize);
   resize();
   render();
+  if (!isDone(painting, painted)) showHint();
 
   return () => {
     cancelAnimationFrame(frame);
     clearTimeout(confirmTimer);
+    clearTimeout(holdTimer);
+    clearTimeout(hintTimer);
     window.removeEventListener("resize", resize);
     window.removeEventListener("mousemove", mouseMove);
     window.removeEventListener("mouseup", pressEnd);

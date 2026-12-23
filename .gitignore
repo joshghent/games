@@ -3,4 +3,4 @@ dist
 .wrangler
 .DS_Store
 art/sfx_takes
-art/paint_sources
+__pycache__

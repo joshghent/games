@@ -20,7 +20,7 @@ import {
 } from "./klondike";
 import { dealWinnable, isWinnable } from "./solver";
 import { load, save } from "../storage";
-import { play, type Sound } from "../sound";
+import { play, playTone, type Sound } from "../sound";
 
 interface Saved {
   game: Game;
@@ -48,6 +48,8 @@ type Press = {
 const KEY = "solitaire";
 const HISTORY_LIMIT = 300;
 const TEXT_STYLE = "\uFE0E";
+const UNDO_MS = 380;
+const UNDO_BUTTON = `<svg class="undo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3.5 9H14a6 6 0 0 1 0 12H8" /></svg>Undo`;
 
 const newGame = (): Saved => ({
   game: dealWinnable(Math.floor(Math.random() * 1e9)).game,
@@ -69,18 +71,29 @@ function measure(board: HTMLElement): Geometry {
   return { width, height, gap, left, top: gap, tableauTop: gap * 2 + height, boardHeight };
 }
 
+function pileOfEach(game: Game) {
+  const piles: string[] = [];
+  const mark = (cards: Card[], pile: string) => cards.forEach((card) => (piles[card] = pile));
+  mark(game.stock, "stock");
+  mark(game.waste, "waste");
+  mark(([] as Card[]).concat(...game.foundations), "foundation");
+  game.columns.forEach(({ down, up }, i) => mark(down.concat(up), "column" + i));
+  return piles;
+}
+
 export function mountSolitaire(root: HTMLElement, goHome: () => void): () => void {
   let state = load<Saved | null>(KEY, null) ?? newGame();
   let geometry: Geometry;
   let press: Press | null = null;
   let finishing = 0;
   let confirmTimer = 0;
+  let undoTimer = 0;
 
   root.innerHTML = `
     <div class="bar">
       <button data-action="home">‹ Home</button>
       <span>
-        <button class="top-undo" data-action="undo">Undo</button>
+        <button class="top-undo" data-action="undo" data-sound="none">${UNDO_BUTTON}</button>
         <button data-action="new">New game</button>
       </span>
     </div>
@@ -91,7 +104,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
         .map(() => `<div class="slot" data-slot="column">K</div>`)
         .join("")}
     </div>
-    <div class="footer"><button data-action="undo">Undo</button></div>
+    <div class="footer"><button data-action="undo" data-sound="none">${UNDO_BUTTON}</button></div>
     <div class="win" hidden>
       <h2>Well done!</h2>
       <button class="big-button" data-action="again">Play again</button>
@@ -109,6 +122,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   const stuckPanel = root.querySelector(".stuck") as HTMLElement;
   const backButton = stuckPanel.querySelector('[data-action="back"]') as HTMLButtonElement;
   const newButton = root.querySelector('[data-action="new"]') as HTMLButtonElement;
+  const undoButtons = Array.from(root.querySelectorAll<HTMLElement>('[data-action="undo"]'));
   const stockSlot = board.querySelector('[data-slot="stock"]') as HTMLElement;
   const foundationSlots = Array.from(
     board.querySelectorAll<HTMLElement>('[data-slot="foundation"]'),
@@ -126,15 +140,26 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     cardElements.push(element);
   }
 
+  function replay(element: HTMLElement, animation: string) {
+    element.classList.remove(animation);
+    void element.offsetWidth;
+    element.classList.add(animation);
+  }
+
   function place(element: HTMLElement, x: number, y: number, layer: number, faceDown = false) {
     element.style.left = x + "px";
     element.style.top = y + "px";
     element.style.zIndex = String(layer);
-    element.classList.toggle("down", faceDown);
+    if (element.classList.contains("down") !== faceDown) {
+      element.classList.toggle("down", faceDown);
+      replay(element, "turned");
+    }
   }
 
   function render() {
     const game = state.game;
+    clearTimeout(undoTimer);
+    board.classList.remove("undoing");
     geometry = measure(board);
     const { width, height, top, tableauTop, boardHeight } = geometry;
     board.style.setProperty("--w", width + "px");
@@ -179,11 +204,13 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     winPanel.hidden = !isWon(game);
     stuckPanel.hidden = isWon(game) || canFinish(game) || hasUsefulMove(game);
     backButton.hidden = state.history.length === 0;
+    for (const button of undoButtons) button.classList.toggle("empty", !state.history.length);
   }
 
   function renderWithoutAnimation() {
     board.classList.add("still");
     render();
+    for (const element of cardElements) element.classList.remove("turned");
     void board.offsetWidth;
     board.classList.remove("still");
   }
@@ -255,11 +282,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   }
 
   function shake(elements: HTMLElement[]) {
-    for (const element of elements) {
-      element.classList.remove("shake");
-      void element.offsetWidth;
-      element.classList.add("shake");
-    }
+    for (const element of elements) replay(element, "shake");
   }
 
   function turnStock() {
@@ -384,6 +407,39 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
     setTimeout(step, 30);
   }
 
+  /** Slides the cards of the last move back where they came from, over the rest of the table. */
+  function undo() {
+    if (press || isWon(state.game)) return;
+    const previous = state.history.pop();
+    if (!previous) {
+      shake(undoButtons);
+      playTone("nope");
+      return;
+    }
+    const pilesBefore = pileOfEach(state.game);
+    state.game = JSON.parse(previous);
+    const piles = pileOfEach(state.game);
+    render();
+    persist();
+    playTone("undo");
+    setTimeout(() => play("card_place", 0.85), UNDO_MS * 0.7);
+    for (const button of undoButtons) replay(button, "undone");
+
+    const returned = cardElements.filter((_, card) => piles[card] !== pilesBefore[card]);
+    const layers = returned.map((element) => element.style.zIndex);
+    board.classList.add("undoing");
+    returned.forEach((element, i) => {
+      element.style.zIndex = String(1000 + Number(layers[i]));
+      if (returned.length <= 13) replay(element, "returned");
+    });
+    undoTimer = window.setTimeout(() => {
+      board.classList.remove("undoing");
+      returned.forEach((element, i) => {
+        if (!element.classList.contains("lifted")) element.style.zIndex = layers[i];
+      });
+    }, UNDO_MS);
+  }
+
   function startNewGame() {
     newButton.textContent = "Shuffling…";
     setTimeout(() => {
@@ -398,13 +454,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   const controlClick = (event: Event) => {
     const action = (event.target as HTMLElement).dataset.action;
     if (action === "home") goHome();
-    if (action === "undo" && !finishing) {
-      const previous = state.history.pop();
-      if (!previous) return;
-      state.game = JSON.parse(previous);
-      render();
-      persist();
-    }
+    if (action === "undo" && !finishing) undo();
     if (action === "new" && !finishing) {
       const unstarted = state.history.length === 0 || isWon(state.game);
       if (unstarted || confirmTimer) {
@@ -437,6 +487,7 @@ export function mountSolitaire(root: HTMLElement, goHome: () => void): () => voi
   return () => {
     clearInterval(finishing);
     clearTimeout(confirmTimer);
+    clearTimeout(undoTimer);
     window.removeEventListener("resize", renderWithoutAnimation);
     window.removeEventListener("mousemove", mouseMove);
     window.removeEventListener("mouseup", mouseUp);
