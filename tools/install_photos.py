@@ -85,6 +85,9 @@ def main() -> None:
         target = OUTPUT / f"{name}.jpg"
         if not target.exists():
             image = Image.open(io.BytesIO(fetch(info["thumburl"]))).convert("RGB")
+            # Some prints carry a caption with the year on it.
+            kept = 1 - float(row["cut_bottom"] or 0)
+            image = image.crop((0, 0, image.width, int(image.height * kept)))
             image.thumbnail((LONG_SIDE, LONG_SIDE), Image.LANCZOS)
             image.save(target, "JPEG", quality=72, optimize=True)
             print(name, target.stat().st_size // 1024, "KB", flush=True)
