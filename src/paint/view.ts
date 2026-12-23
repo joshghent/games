@@ -46,7 +46,7 @@ const ZOOM_STEP = 1.6;
 const FIND_SIZE = 40;
 const FIND_PULSE_MS = 1400;
 const POUR_MS = 420;
-const HOLD_MS = 420;
+const HOLD_MS = 320;
 const MOVE_SLOP = 8;
 const FINGER = 12;
 const ROOMY = 9;
@@ -315,7 +315,7 @@ function startPainting(
     const ratio = pixelRatio();
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const done = isDone(painting, painted) && !pour;
-    context.fillStyle = done ? "#f7c9b0" : "#ffe9cc";
+    context.fillStyle = done ? "#f7c9b0" : "#ffeed6";
     context.fillRect(0, 0, viewWidth, viewHeight);
     const o = origin();
     const s = scale();

@@ -19,6 +19,7 @@ import { PHOTOS } from "./years/game";
 import { mountYears } from "./years/view";
 import { mountHome } from "./home/view";
 import { playTone, wakeSound } from "./sound";
+import { useTheme } from "./theme";
 
 const app = document.getElementById("app")!;
 let unmount = () => {};
@@ -49,6 +50,7 @@ function route() {
   unmount();
   unmount = () => {};
   const hash = location.hash;
+  useTheme(hash);
   const topic = WORLD_TOPICS.filter(({ id }) => hash === "#world/" + id)[0];
   const topTen = TOP_TENS.filter(({ id }) => hash === "#topten/" + id)[0];
   if (hash === "#solitaire") {

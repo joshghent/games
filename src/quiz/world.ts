@@ -8,7 +8,7 @@ const link = (href: string, title: string, best: string) =>
 
 export function mountWorld(root: HTMLElement, goHome: () => void): () => void {
   root.innerHTML = `
-    <div class="bar"><button data-action="home">‹ Home</button></div>
+    <div class="bar"><button data-action="home">‹ Home</button><h1>World Quiz</h1></div>
     <main class="topics">
       <h2>Quick quizzes</h2>
       ${WORLD_TOPICS.map((topic) =>

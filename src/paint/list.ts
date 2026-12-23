@@ -36,7 +36,7 @@ export function mountPaintList(root: HTMLElement, goHome: () => void): () => voi
   });
 
   root.innerHTML = `
-    <div class="bar"><button data-action="home">‹ Home</button></div>
+    <div class="bar"><button data-action="home">‹ Home</button><h1>Paint by Numbers</h1></div>
     <main class="pictures paintings">
       <div class="todays">
         <a class="painting${todayDone ? " done" : ""}" href="#daily/${today}" aria-label="Today's picture">
