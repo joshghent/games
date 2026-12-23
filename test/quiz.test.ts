@@ -10,6 +10,7 @@ import {
   bigNumber,
   capitalPool,
   gapFor,
+  varySpot,
 } from "../src/quiz/questions";
 import { RELIGIONS, RELIGION_NAMES } from "../src/quiz/religions";
 import { PLACES, TOP_TENS, tilesFor } from "../src/quiz/topten";
@@ -62,6 +63,30 @@ describe("quiz questions", () => {
       expect(question.answer).toBe(one < two ? 0 : 1);
       expect(Math.abs(one - two)).toBeGreaterThanOrEqual(gapFor(streak)[0]);
       expect(Math.abs(one - two)).toBeLessThanOrEqual(gapFor(streak)[1]);
+    }
+  });
+});
+
+describe("where the right answer goes", () => {
+  it("is as likely to be first as second in Which Came First?", () => {
+    const random = seeded(7);
+    let first = 0;
+    for (let i = 0; i < 2000; i++) {
+      if (FIRST.makeDeck(random)(0)!.answer === 0) first++;
+    }
+    expect(first / 2000).toBeGreaterThan(0.45);
+    expect(first / 2000).toBeLessThan(0.55);
+  });
+
+  it("is never the same place three times running with four choices", () => {
+    const random = seeded(7);
+    const deck = FLAG.makeDeck(random);
+    const spots: number[] = [];
+    for (let next = deck(0); next; next = deck(0)) {
+      const question = varySpot(next, spots, random);
+      expect(question.choices[question.answer]).toBe(next.choices[next.answer]);
+      expect(spots.slice(-2)).not.toEqual([question.answer, question.answer]);
+      spots.push(question.answer);
     }
   });
 });

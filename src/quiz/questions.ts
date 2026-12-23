@@ -36,6 +36,7 @@ export interface Topic {
   id: string;
   title: string;
   rule: string;
+  seconds?: number;
   makeDeck: (random: Random) => Deck;
 }
 
@@ -80,6 +81,17 @@ export function ask(
 ): Question {
   const texts = shuffle([right].concat(wrong.slice(0, CHOICES - 1)), random);
   return { ...question, choices: texts.map((text) => ({ text })), answer: texts.indexOf(right) };
+}
+
+/** Moves the right answer if it was in the same place for the last two questions. */
+export function varySpot(question: Question, spots: number[], random: Random): Question {
+  const { choices, answer } = question;
+  const [last, before] = spots.slice(-2);
+  if (choices.length < CHOICES || answer !== last || answer !== before) return question;
+  const spot = (answer + 1 + Math.floor(random() * (choices.length - 1))) % choices.length;
+  const moved = choices.slice();
+  [moved[answer], moved[spot]] = [moved[spot], moved[answer]];
+  return { ...question, choices: moved, answer: spot };
 }
 
 /** Look-alikes come first once the easy questions are over. */
@@ -246,12 +258,12 @@ function firstDeck(random: Random): Deck {
       }
     }
     if (!one || !two) return null;
-    const pair = [one, two];
+    const pair = shuffle([one, two], random);
     unused = unused.filter((event) => pair.indexOf(event) < 0);
     return {
       prompt: "Which came first?",
       choices: pair.map((event) => ({ text: event.text, stamp: yearText(event.year) })),
-      answer: one.year < two.year ? 0 : 1,
+      answer: pair[0].year < pair[1].year ? 0 : 1,
     };
   };
 }
