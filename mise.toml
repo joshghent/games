@@ -22,7 +22,7 @@ run = "uv run tools/install_pictures.py"
 
 [tasks.deploy]
 description = "Build and deploy the site to games.joshghent.com"
-run = ["pnpm build", "pnpm wrangler deploy"]
+run = "pnpm wrangler deploy"
 
 [tasks.words]
 description = "Build the Five Letters word lists into src/words/words.json"
