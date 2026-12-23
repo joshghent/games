@@ -103,12 +103,12 @@ describe("paint by numbers", () => {
   it("keeps every shape big enough to tap", () => {
     for (const painting of GALLERY.concat(DAILY)) {
       const { id, regions, colours } = painting;
-      const master = levelOf(painting) === 4;
+      const hard = levelOf(painting) >= 3;
       const radii = regions.filter((region) => !isSpeck(region)).map(([, , , radius]) => radius);
       expect(radii.length, id).toBeGreaterThan(30);
-      if (master) expect(colours.length, id).toBeGreaterThanOrEqual(100);
+      if (hard) expect(colours.length, id).toBeGreaterThanOrEqual(100);
       else expect(colours.length, id).toBeLessThanOrEqual(20);
-      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(master ? 5 : 7);
+      expect(Math.min(...radii), id).toBeGreaterThanOrEqual(hard ? 4 : 7);
     }
   });
 

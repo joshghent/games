@@ -41,7 +41,7 @@ export function effortOf(painting: Painting) {
 }
 
 export const LEVELS = ["Easy", "Medium", "Hard", "Expert", "Master"];
-const LEVEL_STARTS = [0, 160, 195, 230, 600];
+const LEVEL_STARTS = [0, 180, 230, 600, 2000];
 
 export function levelOf(painting: Painting) {
   const effort = effortOf(painting);

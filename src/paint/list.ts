@@ -2,7 +2,8 @@ import { dailyFor, dayKey, dayName, streak } from "./daily";
 import { dailyId, finishedDays, finishedPictures, savedProgress } from "./progress";
 import { GALLERY, LEVELS, levelOf, pictureUrl, shareDone, type Painting } from "./sheet";
 
-const MASTER = LEVELS.length - 1;
+/** Only the hardest pictures have enough colours to be worth counting. */
+const MANY_COLOURS = 40;
 
 export function mountPaintList(root: HTMLElement, goHome: () => void): () => void {
   const finished = finishedPictures();
@@ -25,7 +26,7 @@ export function mountPaintList(root: HTMLElement, goHome: () => void): () => voi
     const share = saved ? shareDone(painting, saved.painted) : 0;
     return `<a class="painting${done ? " done" : saved ? " started" : ""}" href="#paint/${painting.id}" aria-label="${painting.title}">
         <img src="${pictureUrl(painting)}" alt="" />
-        <span class="name">${painting.title}${painting.artist ? `<small>${painting.artist}</small>` : ""}${levelOf(painting) === MASTER ? `<small><b>${painting.colours.length} colours</b></small>` : ""}</span>
+        <span class="name">${painting.title}${painting.artist ? `<small>${painting.artist}</small>` : ""}${painting.colours.length > MANY_COLOURS ? `<small><b>${painting.colours.length} colours</b></small>` : ""}</span>
         ${done ? '<span class="tick">✓</span>' : ""}
         ${saved ? `<span class="progress"><span style="width:${Math.round(share * 100)}%"></span></span>` : ""}
       </a>`;
