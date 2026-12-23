@@ -1,10 +1,10 @@
-import type { Choice, Deck, Question, Topic } from "./questions";
+import { varySpot, type Choice, type Deck, type Question, type Topic } from "./questions";
 import { load, save } from "../storage";
 import { play } from "../sound";
 
 const SECONDS = 10;
 const HURRY_SECONDS = 3;
-const NEXT_DELAY = 1900;
+const NEXT_DELAY = 1400;
 const LONGEST_FRAME = 0.1;
 const DOUBLE_TAP_MS = 350;
 const LONG_TEXT = 34;
@@ -28,11 +28,13 @@ export function mountQuiz(
   backLabel: string,
   goBack: () => void,
 ): () => void {
+  const seconds = topic.seconds || SECONDS;
   let deck: Deck;
+  let spots: number[] = [];
   let question: Question;
   let streak = 0;
   let phase: "start" | "asking" | "right" | "over" = "start";
-  let timeLeft = SECONDS;
+  let timeLeft = seconds;
   let phaseStarted = 0;
   let frame = 0;
   let lastFrame = 0;
@@ -63,7 +65,7 @@ export function mountQuiz(
   }
 
   function showClock() {
-    hand.style.transform = `scaleX(${timeLeft / SECONDS})`;
+    hand.style.transform = `scaleX(${timeLeft / seconds})`;
     clock.classList.toggle("hurry", timeLeft <= HURRY_SECONDS);
   }
 
@@ -72,7 +74,7 @@ export function mountQuiz(
       <div class="quiz-start">
         <h1>${topic.title}</h1>
         <p>${topic.rule}</p>
-        <p>You have ${SECONDS} seconds each time. One wrong answer ends the game.</p>
+        <p>You have ${seconds} seconds each time. One wrong answer ends the game.</p>
         <button class="big-button start" data-action="start">Start</button>
         <p>Best: ${bestRun(topic.id)} in a row</p>
       </div>`;
@@ -108,8 +110,9 @@ export function mountQuiz(
       showEnd("You answered them all!", "");
       return;
     }
-    question = next;
-    timeLeft = SECONDS;
+    question = varySpot(next, spots, Math.random);
+    spots.push(question.answer);
+    timeLeft = seconds;
     enter("asking");
     showScore();
     showClock();
@@ -189,6 +192,7 @@ export function mountQuiz(
     clearTimeout(nextTimer);
     deck = topic.makeDeck(Math.random);
     streak = 0;
+    spots = [];
     askNext();
   }
 

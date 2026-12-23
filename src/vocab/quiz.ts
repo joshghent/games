@@ -10,6 +10,7 @@ export const VOCABULARY: Topic = {
   id: "vocab",
   title: "Word Quiz",
   rule: "Tap the meaning. Words you miss go into your next lesson.",
+  seconds: 15,
   makeDeck: (random) => {
     const queue = easiestFirst(WORDS, random);
     return (streak) => {
