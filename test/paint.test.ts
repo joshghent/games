@@ -65,23 +65,27 @@ describe("paint by numbers", () => {
   it("ships data that matches every picture", () => {
     for (const painting of GALLERY.concat(DAILY)) {
       const { id, width, height, regions, colours } = painting;
-      const file = readFileSync(`public/cartoons/${id}.bin`);
+      const file = readFileSync(`public/paint/${id}.bin`);
       const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
       const sheet = unpackRows(buffer as ArrayBuffer, width, height);
-      const wrong = regions.filter(
-        ([colour, x, y], i) => sheet[y * width + x] !== i + FIRST_REGION || !colours[colour],
-      );
+      const wrong = regions.filter(([colour, ...spots], i) => {
+        const missed = spots.some(
+          (x, at) => at % 3 === 0 && sheet[spots[at + 1] * width + x] !== i + FIRST_REGION,
+        );
+        return missed || spots.length % 3 !== 0 || !colours[colour];
+      });
       expect(wrong, id).toEqual([]);
       expect(sheet.reduce((a, b) => Math.max(a, b), 0)).toBe(regions.length + FIRST_REGION - 1);
-      expect(existsSync(`public/cartoons/${id}.svg`), id).toBe(true);
+      expect(existsSync(`public/paint/${id}.jpg`), id).toBe(true);
     }
   });
 
-  it("keeps pictures simple, with shapes big enough to tap", () => {
+  it("keeps pictures detailed, with shapes big enough to tap", () => {
     for (const { id, regions, colours } of GALLERY.concat(DAILY)) {
-      expect(regions.length, id).toBeLessThan(60);
-      expect(colours.length, id).toBeLessThan(16);
-      expect(Math.min(...regions.map(([, , , radius]) => radius)), id).toBeGreaterThanOrEqual(12);
+      expect(regions.length, id).toBeGreaterThan(50);
+      expect(regions.length, id).toBeLessThan(254);
+      expect(colours.length, id).toBeLessThanOrEqual(20);
+      expect(Math.min(...regions.map(([, , , radius]) => radius)), id).toBeGreaterThanOrEqual(8);
     }
   });
 });

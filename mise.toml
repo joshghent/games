@@ -28,9 +28,9 @@ run = ["pnpm build", "pnpm wrangler deploy"]
 description = "Build the Five Letters word lists into src/words/words.json"
 run = "uv run tools/build_words.py"
 
-[tasks.cartoons]
-description = "Build the paint-by-numbers sheets drawn in tools/cartoon_art.py into public/cartoons"
-run = "uv run tools/build_cartoons.py"
+[tasks.paint]
+description = "Build the paint-by-numbers sheets listed in tools/art_list.py into public/paint"
+run = "uv run tools/build_paint.py"
 
 [tasks.quiz]
 description = "Build the quiz countries, flags and language samples into src/quiz and public/flags"

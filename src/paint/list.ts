@@ -2,7 +2,7 @@ import { dailyFor, dayKey, dayName, streak } from "./daily";
 import { dailyId, finishedDays, finishedPictures, savedProgress } from "./progress";
 import { GALLERY, type Painting } from "./sheet";
 
-export const pictureUrl = (painting: Painting) => `cartoons/${painting.id}.svg`;
+export const pictureUrl = (painting: Painting) => `paint/${painting.id}.jpg`;
 
 export function mountPaintList(root: HTMLElement, goHome: () => void): () => void {
   const finished = finishedPictures();

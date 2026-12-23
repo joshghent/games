@@ -49,6 +49,10 @@ const HOLD_MS = 420;
 const MOVE_SLOP = 8;
 const FINGER = 12;
 const ZOOM_ROOM = 58;
+const TONES = 24;
+const GLOW = 0.1;
+const SHADE = 0.13;
+const GRAIN = 2;
 const HINT_MS = 3500;
 const HELD_KEY = "paintHeld";
 const RING = 2 * Math.PI * 22;
@@ -65,6 +69,30 @@ const isDark = (hex: string) => {
   const [r, g, b] = rgbOf(hex);
   return r * 0.299 + g * 0.587 + b * 0.114 < 140;
 };
+
+/** The same colour from its lightest tone to its darkest. */
+const tonesOf = (rgb: number[]) =>
+  Array.from({ length: TONES }, (_, tone) => {
+    const light = GLOW - (tone / (TONES - 1)) * (GLOW + SHADE);
+    const mix = (c: number) => Math.round(light > 0 ? c + (255 - c) * light * 2 : c * (1 + light));
+    return pack(rgb.map(mix));
+  });
+
+/** Lights every shape from its top left, with a little grain, so that paint does not look flat. */
+function lightOf(regionOf: Uint8Array, width: number, count: number) {
+  const first = Array.from({ length: count }, () => Infinity);
+  const last = Array.from({ length: count }, () => -Infinity);
+  const slant = (i: number) => (i % width) * 0.6 + Math.floor(i / width);
+  regionOf.forEach((region, i) => {
+    first[region] = Math.min(first[region], slant(i));
+    last[region] = Math.max(last[region], slant(i));
+  });
+  return regionOf.map((region, i) => {
+    const along = (slant(i) - first[region]) / Math.max(1, last[region] - first[region]);
+    const grain = (Math.random() + Math.random() - 1) * GRAIN;
+    return Math.max(0, Math.min(TONES - 1, Math.round(along * (TONES - 1) + grain)));
+  });
+}
 
 const pack = ([r, g, b]: number[]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 
@@ -119,7 +147,7 @@ function mountPaint(root: HTMLElement, job: Job, goBack: () => void, goHome: () 
   root.querySelector(".bar")!.addEventListener("click", (event) => {
     if ((event.target as HTMLElement).dataset.action === "back") goBack();
   });
-  fetch(`cartoons/${painting.id}.bin`)
+  fetch(`paint/${painting.id}.bin`)
     .then((response) => response.arrayBuffer())
     .then((buffer) => {
       if (stopped) return;
@@ -232,7 +260,8 @@ function startPainting(
   const image = sheetContext.createImageData(width, height);
   const pixels = new Uint32Array(image.data.buffer);
   const flat = new Uint32Array(width * height);
-  const fills = colours.map((colour) => pack(rgbOf(colour)));
+  const fills = colours.map((colour) => tonesOf(rgbOf(colour)));
+  const light = lightOf(regionOf, width, regions.length + FIRST_REGION);
   const borders: number[] = [];
   for (let y = 1; y < height - 1; y++) {
     for (let i = y * width + 1; i < (y + 1) * width - 1; i++) {
@@ -252,13 +281,18 @@ function startPainting(
     const plain = pack(UNPAINTED);
     const checks = [pack(CHECK_LIGHT), pack(CHECK_DARK)];
     const cell = Math.max(4, Math.round(CHECK_SIZE / fit));
-    const colourOf = [pack(INK), plain].concat(
-      regions.map(([colour], i) => (painted[i] ? fills[colour] : colour === selected ? 0 : plain)),
+    const flatOf = (colour: number) => fills[0].map(() => colour);
+    const checked = flatOf(0);
+    const blank = flatOf(plain);
+    const tones = [flatOf(pack(INK)), blank].concat(
+      regions.map(([colour], i) =>
+        painted[i] ? fills[colour] : colour === selected ? checked : blank,
+      ),
     );
     for (let y = 0, i = 0; y < height; y++) {
       const odd = Math.floor(y / cell);
       for (let x = 0; x < width; x++, i++) {
-        flat[i] = colourOf[regionOf[i]] || checks[(odd + Math.floor(x / cell)) & 1];
+        flat[i] = tones[regionOf[i]][light[i]] || checks[(odd + Math.floor(x / cell)) & 1];
       }
     }
     pixels.set(flat);
@@ -347,8 +381,7 @@ function startPainting(
     context.lineJoin = "round";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    regions.forEach(([colour, x, y, radius], i) => {
-      if (painted[i]) return;
+    const label = (colour: number, x: number, y: number, radius: number) => {
       const size = Math.min(LARGEST_NUMBER, radius * s * 1.15);
       if (size < SMALLEST_NUMBER) return;
       const sx = o.x + (x + 0.5) * s;
@@ -363,6 +396,12 @@ function startPainting(
       }
       context.fillStyle = mine ? "#14233f" : "#6b7585";
       context.fillText(String(colour + 1), sx, sy + 1);
+    };
+    regions.forEach(([colour, ...spots], i) => {
+      if (painted[i]) return;
+      for (let at = 0; at < spots.length; at += 3) {
+        label(colour, spots[at], spots[at + 1], spots[at + 2]);
+      }
     });
     if (found.region >= 0 && now < found.until) {
       const [, x, y, radius] = regions[found.region];

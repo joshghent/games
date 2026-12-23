@@ -70,7 +70,7 @@ const paint = draw(`
   <g transform="translate(18 44) scale(0.88) rotate(-7 150 250)">
     <rect x="38" y="112" width="214" height="258" rx="12" fill="#fff" ${outline()} />
     <svg x="48" y="122" width="194" height="238" viewBox="0 0 194 238">
-      <image href="cartoons/unicorn-meadow.svg" xlink:href="cartoons/unicorn-meadow.svg" width="194" height="238" preserveAspectRatio="xMidYMid slice" />
+      <image href="paint/ginger-cat.jpg" xlink:href="paint/ginger-cat.jpg" width="194" height="238" preserveAspectRatio="xMidYMid slice" />
     </svg>
   </g>
   <g transform="rotate(38 236 318)">

@@ -1,6 +1,7 @@
-import data from "./cartoons.json";
+import data from "./sheets.json";
 
-export type Region = [colour: number, x: number, y: number, radius: number];
+/** The roomiest spot for the number, then x, y and radius of any repeats in a wide area. */
+export type Region = [colour: number, x: number, y: number, radius: number, ...repeats: number[]];
 
 export interface Painting {
   id: string;
@@ -18,7 +19,7 @@ export const DAILY = SHEETS.daily;
 /** In sheet data 0 is an ink line, 1 is printed white and the first region is 2. */
 export const FIRST_REGION = 2;
 
-/** Reads the rows written by pack() in tools/build_cartoons.py. */
+/** Reads the rows written by pack() in tools/build_paint.py. */
 export function unpackRows(buffer: ArrayBuffer, width: number, height: number) {
   const bytes = new Uint8Array(buffer);
   const sheet = new Uint8Array(width * height);
