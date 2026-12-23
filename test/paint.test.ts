@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startStopwatch, timeText } from "../src/paint/stopwatch";
 import {
   FIRST_DAY,
   dailyFor,
@@ -112,6 +113,69 @@ describe("paint by numbers", () => {
     const levels = GALLERY.map(levelOf);
     expect(levels).toEqual(levels.slice().sort());
     expect([...new Set(levels)]).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe("painting time", () => {
+  let now = 0;
+  let hidden = false;
+  const listeners: Record<string, () => void> = {};
+  const fake = {
+    addEventListener: (name: string, run: () => void) => (listeners[name] = run),
+    removeEventListener: () => {},
+  };
+  const wait = (seconds: number) => {
+    for (let i = 0; i < seconds; i++) {
+      now += 1000;
+      if (!hidden) vi.advanceTimersByTime(1000);
+    }
+  };
+  const setHidden = (value: boolean) => {
+    hidden = value;
+    listeners.visibilitychange();
+  };
+
+  beforeEach(() => {
+    now = 0;
+    hidden = false;
+    vi.useFakeTimers();
+    vi.stubGlobal("performance", { now: () => now });
+    vi.stubGlobal("document", Object.defineProperty({ ...fake }, "hidden", { get: () => hidden }));
+    vi.stubGlobal("window", { ...fake, setInterval });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("carries on from before and stops while the app is away", () => {
+    const paused = vi.fn();
+    const watch = startStopwatch(60000, paused);
+    wait(30);
+    setHidden(true);
+    expect(paused).toHaveBeenCalledTimes(1);
+    wait(3600);
+    setHidden(false);
+    wait(10);
+    expect(watch.read()).toBe(100000);
+    watch.reset();
+    wait(5);
+    expect(watch.read()).toBe(5000);
+    watch.stop();
+  });
+
+  it("does not count a sleep that nothing announced", () => {
+    const watch = startStopwatch(0, () => {});
+    wait(10);
+    now += 3600000;
+    expect(watch.read()).toBe(12000);
+    watch.stop();
+  });
+
+  it("reads well at any length", () => {
+    expect(timeText(45400)).toBe("45 sec");
+    expect(timeText(725000)).toBe("12 min 5 sec");
+    expect(timeText(3840000)).toBe("1 hr 4 min");
   });
 });
 

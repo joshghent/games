@@ -1,3 +1,4 @@
+import { startStopwatch, timeText } from "./stopwatch";
 import { makeArtist, rgbOf, type Place } from "./artist";
 import { readOutlines, type Outlines } from "./shapes";
 import {
@@ -23,6 +24,8 @@ import {
   finishedDays,
   finishedPictures,
   forget,
+  paintTime,
+  savePaintTime,
   saveProgress,
   savedProgress,
 } from "./progress";
@@ -143,6 +146,9 @@ function startPainting(
   const saved = savedProgress(job.saveId);
   let painted = regions.map((region) => (job.finished && !saved) || isSpeck(region));
   if (saved) saved.painted.forEach((i) => (painted[i] = true));
+  const timeBefore = (saved && saved.time) || { ms: 0, partial: saved !== null };
+  let partial = timeBefore.partial;
+  const stopwatch = startStopwatch(timeBefore.ms, keepTime);
   let selected = nextColour(painting, painted);
   let zoom = 1;
   let pan = { x: 0, y: 0 };
@@ -444,6 +450,7 @@ function startPainting(
 
   /** Records a finished picture. The party starts once the last paint has spread. */
   function finished() {
+    savePaintTime(job.saveId, timeSoFar());
     forget(job.saveId);
     job.finish();
     save("paintCount", load("paintCount", 0) + 1);
@@ -474,7 +481,15 @@ function startPainting(
     }).join("");
   }
 
+  const timeSoFar = () => ({ ms: stopwatch.read(), partial });
+
+  /** Only a picture that has been started has a place to keep its time. */
+  function keepTime() {
+    if (savedProgress(job.saveId)) saveProgress(job.saveId, painted, timeSoFar());
+  }
+
   function showFacts() {
+    const time = paintTime(job.saveId);
     const level = levelOf(painting);
     const days = streak(finishedDays(), dayKey(new Date()));
     const facts = [
@@ -482,6 +497,7 @@ function startPainting(
       `${shapeCount(painting)} shapes`,
       `${colours.length} colours`,
     ];
+    if (time) facts.unshift(`⏱ ${time.partial ? "Over " : ""}${timeText(time.ms)}`);
     if (job.note && days > 1) facts.push(`🔥 ${days} days in a row`);
     root.querySelector(".tally")!.innerHTML = facts.map((fact) => `<b>${fact}</b>`).join(" ");
   }
@@ -544,7 +560,7 @@ function startPainting(
     play("paint_fill");
     if (colourDone(painting, painted, selected)) selected = nextColour(painting, painted, selected);
     if (isDone(painting, painted)) finished();
-    else saveProgress(job.saveId, painted);
+    else saveProgress(job.saveId, painted, timeSoFar());
     render();
   }
 
@@ -574,6 +590,8 @@ function startPainting(
     confetti.innerHTML = "";
     selected = nextColour(painting, painted);
     forget(job.saveId);
+    stopwatch.reset();
+    partial = false;
     render();
   }
 
@@ -743,6 +761,8 @@ function startPainting(
   if (!isDone(painting, painted)) showHint();
 
   return () => {
+    keepTime();
+    stopwatch.stop();
     cancelAnimationFrame(frame);
     clearTimeout(confirmTimer);
     clearTimeout(replayTimer);
